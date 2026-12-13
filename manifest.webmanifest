@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Feliphe Pasetto’s Scouting Hub",
+  "short_name": "Scouting Hub",
+  "description": "Painel de scouting de futebol",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef0ec",
+  "theme_color": "#14532d",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"},
+    {"src":"./apple-touch-icon.png","sizes":"180x180","type":"image/png","purpose":"any"}
+  ]
+}
