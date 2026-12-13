@@ -76,6 +76,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 a.btn{display:inline-block;text-decoration:none}.btn.off{opacity:.4;pointer-events:none}
 .offer-edit,.offer-card{margin:12px 0;padding:12px;border:1px solid var(--ln);border-radius:8px;background:var(--sf)}.offer-edit summary{cursor:pointer;font-weight:600}.offer-card b,.offer-card small{display:block}.apr{margin-top:16px;padding-top:12px;border-top:1px solid var(--ln)}.apr h4{margin:0 0 6px;font:700 20px "Barlow Condensed","Arial Narrow",system-ui,sans-serif}
 .gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:var(--bg)}.gate[hidden]{display:none}.gate-card{width:min(400px,100%);padding:24px;border:1px solid var(--ln);border-radius:14px;background:var(--sf);color:var(--tx);box-shadow:0 12px 40px #0002}.gate-card h1{font-size:28px;line-height:1.1}.gate-card .btn{width:100%;margin-top:14px}.avatar{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:var(--ac2);color:var(--ac);font-size:26px;font-weight:700;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.gate-card details{margin-top:16px}.gate-card summary{cursor:pointer}.gate-card .msg{min-height:1em}
+.theme-btn{display:inline-grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--ln);border-radius:50%;background:var(--sf);color:var(--tx);cursor:pointer}.theme-btn:hover{background:var(--ac2)}.theme-btn svg{width:22px;height:22px}.theme-btn .sun-icon{display:none}:root[data-theme="dark"] .theme-btn .sun-icon{display:block}:root[data-theme="dark"] .theme-btn .moon-icon{display:none}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .theme-btn .sun-icon{display:block}:root:not([data-theme="light"]) .theme-btn .moon-icon{display:none}}.app-footer{display:flex;justify-content:center;margin:36px 0 10px;padding-top:16px;border-top:1px solid var(--ln)}.backup-menu{position:relative}.backup-menu summary{list-style:none;cursor:pointer;padding:9px 18px;border:1px solid var(--ln);border-radius:7px;background:var(--sf);font-weight:600}.backup-menu summary::-webkit-details-marker{display:none}.backup-menu summary::after{content:" ▾";color:var(--mu)}.backup-menu[open] summary::after{content:" ▴"}.backup-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px 0}.backup-actions .btn{background:var(--sf);color:var(--tx);border-color:var(--ln)}.backup-actions .btn:hover{background:var(--ac2)}
 </style>
 </head>
 <body>
@@ -83,7 +84,7 @@ a.btn{display:inline-block;text-decoration:none}.btn.off{opacity:.4;pointer-even
 <div id="app">
 <main>
 <section id="home">
-<div class="top"><h1>Feliphe Pasetto’s Scouting Hub</h1><p class="sub">Jogadores disponíveis e clubes em busca de reforços.</p><div class="act"><button class="lk" type="button" onclick="toggleTheme()">Alternar claro/escuro</button><button class="lk" type="button" onclick="backupXls()">Planilha de backup</button><button class="lk" type="button" onclick="backupJson()">Backup JSON</button></div></div>
+<div class="top"><h1>Feliphe Pasetto’s Scouting Hub</h1><p class="sub">Jogadores disponíveis e clubes em busca de reforços.</p><div class="act"><button class="theme-btn" type="button" onclick="toggleTheme()" aria-label="Alternar tema"><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A8.8 8.8 0 0 1 9.8 3.2 8.9 8.9 0 1 0 20.8 14.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
 <nav class="halves">
 <a class="half a" href="#jogadores"><span class="big">Jogadores</span><span id="nj"></span><span class="go">Ver jogadores</span></a>
 <a class="half b" href="#clubes"><span class="big">Clubes</span><span id="nc"></span><span class="go">Ver clubes</span></a>
@@ -94,7 +95,7 @@ a.btn{display:inline-block;text-decoration:none}.btn.off{opacity:.4;pointer-even
 
 <section id="lista" hidden>
 <a class="back" href="#inicio">Início</a>
-<div class="bar"><h1 id="ttl"></h1><div class="act"><button class="lk" type="button" onclick="toggleTheme()">Tema</button><button class="lk" type="button" onclick="backupXls()">Planilha de backup</button><button class="lk" type="button" onclick="backupJson()">Backup JSON</button><span id="ms" class="msg" role="status"></span><button class="lk" onclick="cp()">Copiar modelo</button><button class="btn" onclick="add()">Adicionar</button></div></div>
+<div class="bar"><h1 id="ttl"></h1><div class="act"><button class="theme-btn" type="button" onclick="toggleTheme()" aria-label="Alternar tema"><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A8.8 8.8 0 0 1 9.8 3.2 8.9 8.9 0 1 0 20.8 14.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><span id="ms" class="msg" role="status"></span><button class="lk" onclick="cp()">Copiar modelo</button><button class="btn" onclick="add()">Adicionar</button></div></div>
 <div class="flt"><input id="q" oninput="render()" placeholder="Pesquisar por nome, clube, posição" aria-label="Pesquisar"><button class="lk" onclick="clr()">Limpar filtros</button></div>
 <details class="fxd" open><summary>Filtros <span id="fc" class="msg"></span></summary><div id="fx" class="fg"></div></details>
 <p class="msg" id="cnt"></p>
@@ -103,10 +104,11 @@ a.btn{display:inline-block;text-decoration:none}.btn.off{opacity:.4;pointer-even
 
 <section id="alv" hidden>
 <a class="back" href="#inicio">Início</a>
-<div class="bar"><h1>Alvos</h1><div class="act"><button class="lk" type="button" onclick="toggleTheme()">Tema</button><button class="lk" type="button" onclick="backupXls()">Planilha de backup</button><button class="lk" type="button" onclick="backupJson()">Backup JSON</button></div></div>
+<div class="bar"><h1>Alvos</h1><div class="act"><button class="theme-btn" type="button" onclick="toggleTheme()" aria-label="Alternar tema"><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A8.8 8.8 0 0 1 9.8 3.2 8.9 8.9 0 1 0 20.8 14.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
 <p class="hint">Clubes cujo perfil procurado nenhum jogador seu atende hoje. O perfil é a posição mais a idade máxima e os mínimos de altura, minutos, gols e assistências que o clube informar. Um alvo sai da lista sozinho quando você cadastra um jogador que atende a esse perfil.</p>
 <div id="aitems"></div>
 </section>
+<footer class="app-footer"><details class="backup-menu"><summary>Backups</summary><div class="backup-actions"><button class="btn g" type="button" onclick="backupXls()">Baixar planilha Excel</button><button class="btn g" type="button" onclick="backupJson()">Baixar backup JSON</button></div></details></footer>
 </main>
 </div>
 <dialog id="dlg"><div id="dc" class="dw"></div></dialog>
@@ -313,8 +315,9 @@ $('aitems').onkeydown=e=>{if(e.key=='Enter'&&e.target.classList.contains('row'))
 $('dlg').onclose=()=>{PL='';K=R[location.hash.slice(1)]||''};
 $('cs').innerHTML=CN.map(n=>`<option value="${n}">`).join('');
 function go(){K=R[location.hash.slice(1)]||'';$('q').value='';if(K=='j'||K=='c')build();render();scrollTo(0,0);if(pend){const f=pend;pend=null;f()}}
-function toggleTheme(){const d=document.documentElement,cur=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),next=cur=='dark'?'light':'dark';d.dataset.theme=next;localStorage.setItem('scout-theme',next)}
-const savedTheme=localStorage.getItem('scout-theme');if(savedTheme)document.documentElement.dataset.theme=savedTheme;
+function syncThemeButtons(){const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.querySelectorAll('.theme-btn').forEach(b=>{const label=dark?'Ativar tema claro':'Ativar tema escuro';b.setAttribute('aria-label',label);b.title=label})}
+function toggleTheme(){const d=document.documentElement,cur=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),next=cur=='dark'?'light':'dark';d.dataset.theme=next;localStorage.setItem('scout-theme',next);syncThemeButtons()}
+const savedTheme=localStorage.getItem('scout-theme');if(savedTheme)document.documentElement.dataset.theme=savedTheme;syncThemeButtons();
 const AUTH_HASH='8f2474cc8acfc794773618361df337a8a4f69d50532b7cf293ed16b5647dacaa';
 function dayKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function initGate(){const ok=localStorage.getItem('scout-auth-day')===dayKey();$('app').hidden=!ok;$('gate').hidden=ok;const url=localStorage.getItem('scout-photo-url')||window.SCOUTING_CONFIG?.photoUrl||'';$('photo-url').value=url;setPhoto(url)}
