@@ -290,7 +290,7 @@ const PN=POS.map(p=>p[0]),DIV=['1ª Divisão','2ª Divisão','3ª Divisão'];
 const NUMK={idade:1,altura:1,min:1,gols:1,assist:1,valor:1,salario:1,imax:1,amin:1,mmin:1,gmin:1,smin:1},HS=Array.from({length:9},(_,i)=>170+i*5);
 const EX={j:'Nome: Fulano de Tal\nNacionalidade: Brasil\nPosição: Atacante\nPé: Destro\nIdade: 24\nAltura: 1,85\nMinutos: 2450\nGols: 12\nAssistências: 7\nValor: 50.000\nSalário: 8.000\nLink: https://www.transfermarkt.com/fulano-de-tal/profil/spieler/000000\n\nNome: Outro Jogador\nNacionalidade: Portugal\nPosição: Zagueiro',c:'Clube: Exemplo FC\nPaís: Portugal\nDivisão: 1\nPosição: Zagueiro\nValor: 500.000\nIdade máxima: 25\nAltura mínima: 1,85\nGols mínimos: 5\nRepresentante: Nome do representante\nWhatsApp: 55 11 99999-9999\nPé preferido: Destro\nNotas: Observação do clube'};
 const FBC=window.SCOUTING_CONFIG?.firebase||{};
-let SY={tok:'',exp:0,rev:+(localStorage.getItem('scout-rev')||0),msg:'',at:'',t:null,busy:false,live:false},K='',E='',PL='',pend=null,tmr,D={j:[],c:[],n:[]},SELMODE=false,SEL=new Set(),ORD='nome',uTmr;
+let SY={tok:'',exp:0,rev:+(localStorage.getItem('scout-rev')||0),msg:'',at:'',t:null,busy:false,live:false,lastPull:0,pending:false},K='',E='',PL='',pend=null,tmr,D={j:[],c:[],n:[]},SELMODE=false,SEL=new Set(),ORD='nome',uTmr;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -482,7 +482,7 @@ $('items').onkeydown=e=>{if(e.key!='Enter'||!e.target.classList.contains('row'))
 $('dlg').onclick=e=>{const q=e.target.closest('[data-cmp]');if(q){cmpView(E,+q.dataset.cmp);return}const p=e.target.closest('[data-player]');if(p){openPlayer(p.dataset.player);return}const c=e.target.closest('[data-club]');if(c&&e.target.closest('.chip'))openClub(c.dataset.club)};
 $('aitems').onclick=e=>{const r=e.target.closest('.row');if(r)openClub(r.dataset.club)};
 $('aitems').onkeydown=e=>{if(e.key=='Enter'&&e.target.classList.contains('row'))openClub(e.target.dataset.club)};
-$('dlg').onclose=()=>{PL='';K=R[location.hash.slice(1)]||''};
+$('dlg').onclose=()=>{PL='';K=R[location.hash.slice(1)]||'';if(SY.pending){SY.pending=false;SY.lastPull=0;syTick()}};
 $('cs').innerHTML=CN.map(n=>`<option value="${n}">`).join('');
 function go(){K=R[location.hash.slice(1)]||'';$('q').value='';SELMODE=false;SEL.clear();if($('selbtn'))$('selbtn').textContent='Selecionar';ORD=localStorage.getItem('buba-ord-'+K)||'nome';if(!(ORDS[K]||[]).some(x=>x[0]===ORD))ORD='nome';if(K=='j'||K=='c')build();render();scrollTo(0,0);if(pend){const f=pend;pend=null;f()}}
 function syncThemeButtons(){const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.querySelectorAll('.theme-btn').forEach(b=>{const label=dark?'Ativar tema claro':'Ativar tema escuro';b.setAttribute('aria-label',label);b.title=label})}
@@ -518,18 +518,19 @@ if(rr&&rr!==SY.rev){const r2=await(await fetch(syUrl('/buba'))).json();if(r2&&r2
 const rev=Math.max(Date.now(),(rr||0)+1),p=await fetch(syUrl('/buba'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({rev,data:D})});
 if(!p.ok)throw 0;SY.rev=rev;localStorage.setItem('scout-rev',rev);localStorage.removeItem('scout-dirty');syMsg('Sincronizado.',1)}
 catch(e){syMsg('Sem conexão com o servidor. As alterações ficam neste aparelho e serão enviadas depois.')}}
-async function syPull(first){if(!syOn()||SY.busy)return;SY.busy=true;
+async function syPull(first){if(!syOn())return;if(SY.busy){SY.pending=true;return}SY.busy=true;SY.lastPull=Date.now();
 try{if(!await syAuth()){syMsg('Entre de novo com a senha para ativar a sincronização.');return}
 const r=await fetch(syUrl('/buba'));if(!r.ok)throw 0;const rem=await r.json();
 if(!rem){SY.rev=0;await syPut();return}
 if(localStorage.getItem('scout-dirty')){await syPut();return}
 if(first&&!localStorage.getItem('scout-rev')){syApply({j:syMerge(rem.data&&rem.data.j,D.j),c:syMerge(rem.data&&rem.data.c,D.c),n:syMerge(rem.data&&rem.data.n,D.n)});await syPut();return}
-if((rem.rev||0)>SY.rev){if($('dlg').open)return;syApply(rem.data||{});SY.rev=rem.rev;localStorage.setItem('scout-rev',SY.rev);syMsg('Dados atualizados do servidor.',1)}else syMsg('Sincronizado.',1)}
-catch(e){syMsg('Sem conexão com o servidor. As alterações ficam neste aparelho e serão enviadas depois.')}finally{SY.busy=false}}
+if((rem.rev||0)>SY.rev){if($('dlg').open){SY.pending=true;return}syApply(rem.data||{});SY.rev=rem.rev;localStorage.setItem('scout-rev',SY.rev);syMsg('Dados atualizados do servidor.',1)}else syMsg('Sincronizado.',1)}
+catch(e){syMsg('Sem conexão com o servidor. As alterações ficam neste aparelho e serão enviadas depois.')}finally{SY.busy=false;if(SY.pending){SY.pending=false;SY.lastPull=0;setTimeout(syTick,400)}}}
 function syPush(){if(!syOn()||!SY.live)return;localStorage.setItem('scout-dirty','1');clearTimeout(SY.t);SY.t=setTimeout(async()=>{if(SY.busy)return syPush();SY.busy=true;try{await syPut()}finally{SY.busy=false}},700)}
 function syNow(){syMsg('Sincronizando...');syPull()}
+function syTick(){if(!SY.live||!syOn()||document.hidden)return;if($('dlg').open){SY.pending=true;return}if(Date.now()-(SY.lastPull||0)<5000)return;syPull()}
 function syBoot(){SY.live=true;if(!syOn())return;if(localStorage.getItem('scout-rt'))syPull(true);else if(!$('app').hidden)syMsg('Entre de novo com a senha para ativar a sincronização.');
-setInterval(()=>{if(!document.hidden&&!$('dlg').open)syPull()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dlg').open)syPull()})}
+setInterval(()=>{if(!document.hidden)syTick()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syTick()});addEventListener('pageshow',syTick);addEventListener('focus',syTick);addEventListener('online',syTick)}
 function avatarHtml(){const u=String(localStorage.getItem('scout-photo-url-v2')||window.SCOUTING_CONFIG?.photoUrl||'').trim();return /^(https:\/\/|\.\.?\/|\/)/i.test(u)?`<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
 function mountMe(){document.querySelectorAll('.me-btn').forEach(b=>b.remove());const h=`<button type="button" class="me-btn" onclick="profileView()" aria-label="Abrir perfil"><span>FP</span>${avatarHtml()}</button>`;
 document.querySelectorAll('.top .act').forEach(a=>a.insertAdjacentHTML('beforeend',h));document.querySelectorAll('.bar').forEach(b=>b.insertAdjacentHTML('beforeend',h))}
