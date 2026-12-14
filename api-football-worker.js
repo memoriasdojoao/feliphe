@@ -117,7 +117,7 @@ async function atualizar(ids, env, cfg, janela) {
       if (r.status === 'error' && antes && antes.matches.length) r = { status: 'stale', note: r.note, matches: antes.matches };
       estado.set(id, { at: agora, semana: janela.de, ...r });
     } catch (e) {
-      estado.set(id, { at: agora, semana: janela.de, status: antes && antes.matches.length ? 'stale' : 'error', note: 'Falha ao consultar a API.', matches: antes ? antes.matches : [] });
+      estado.set(id, { at: agora, semana: janela.de, status: antes && antes.matches.length ? 'stale' : 'error', note: 'Falha ao consultar a API' + (e && e.message ? ' (' + e.message + ')' : '') + '.', matches: antes ? antes.matches : [] });
     }
   }));
 }
