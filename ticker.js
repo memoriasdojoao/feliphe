@@ -14,7 +14,7 @@
   var AB = { flamengo: 'FLA', palmeiras: 'PAL', corinthians: 'COR', 'sao paulo': 'SAO', santos: 'SAN', fluminense: 'FLU', botafogo: 'BOT', 'vasco da gama': 'VAS', vasco: 'VAS', gremio: 'GRE', internacional: 'INT', 'atletico-mg': 'CAM', 'atletico mineiro': 'CAM', cruzeiro: 'CRU', bahia: 'BAH', 'fortaleza ec': 'FOR', fortaleza: 'FOR', bragantino: 'RBB', 'red bull bragantino': 'RBB', vitoria: 'VIT', 'sport recife': 'SPO', ceara: 'CEA', mirassol: 'MIR', juventude: 'JUV', 'athletico-pr': 'CAP', 'atletico paranaense': 'CAP', coritiba: 'CFC', remo: 'REM', chapecoense: 'CHA', 'chapecoense-sc': 'CHA', novorizontino: 'NOV', 'ponte preta': 'PON', guarani: 'GUA', 'botafogo sp': 'BOS', 'ferroviaria': 'FER', 'agua santa': 'AGU', 'velo clube': 'VEL', 'sao bernardo': 'SBE', portuguesa: 'POR', 'america mineiro': 'AME', 'goias': 'GOI', 'cuiaba': 'CUI', 'avai': 'AVA', 'criciuma': 'CRI', 'operario-pr': 'OPE', 'vila nova': 'VNO', 'crb': 'CRB', 'csa': 'CSA', 'paysandu': 'PAY', 'amazonas': 'AMA', 'athletic club': 'ATH', 'brusque': 'BRU', 'volta redonda': 'VRE', 'ituano': 'ITU' };
   var norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var abbr = function (n) { var k = norm(n); return AB[k] || k.replace(/\b(ec|fc|sc|cf|ac|ltda)\b/g, '').replace(/[^a-z ]/g, '').trim().slice(0, 3).toUpperCase() || '---'; };
+  var abbr = function (n) { var k = norm(n).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim(); return AB[k] || k.replace(/\b(ec|fc|sc|cf|ac|ltda)\b/g, '').replace(/[^a-z ]/g, '').trim().slice(0, 3).toUpperCase() || '---'; };
   var hhmm = function (ts) { return new Date(ts * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
   function dia(ts) {
     var d = new Date(ts * 1000), n = new Date(), a = new Date(n.getFullYear(), n.getMonth(), n.getDate()), b = new Date(d.getFullYear(), d.getMonth(), d.getDate()), diff = Math.round((b - a) / 864e5);
@@ -45,7 +45,7 @@
     var list = (d.matches || []).slice().sort(function (a, b) { var ga = grupo(a), gb = grupo(b); return ga !== gb ? ga - gb : ga === 2 ? b.ts - a.ts : a.ts - b.ts; });
     var notas = (d.leagues || []).filter(function (l) { return l.status === 'error' && !list.some(function (m) { return m.league.id === l.id; }); }).map(function (l) { return '<article class="tk-item tk-note">' + esc(l.name) + ': dados indisponíveis na API</article>'; });
     var h = list.map(item).join('') + notas.join('');
-    if (!h) h = '<article class="tk-item tk-note">Sem jogos recentes ou próximos nas competições acompanhadas.</article>';
+    if (!h) h = '<article class="tk-item tk-note">Sem jogos de times brasileiros nesta semana nas competições acompanhadas.</article>';
     root.classList.toggle('has-live', list.some(function (m) { return m.status.kind === 'live'; }));
     stamp.textContent = d.updatedAt ? (offline ? 'Sem conexão. Dados de ' : 'Atualizado ') + hhmm(Date.parse(d.updatedAt) / 1000) : '';
     mount(h);

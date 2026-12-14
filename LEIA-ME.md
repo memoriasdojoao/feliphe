@@ -38,10 +38,12 @@ Ao entrar com a senha, o site também entra no servidor com ela. Se você trocar
 
 ## Resultados de futebol (barra inferior)
 
-A barra mostra jogos da Série A, Série B, Paulista e Copa do Brasil, com atualização a cada 60 segundos. Ela usa a API-Football por meio de um Worker da Cloudflare, que guarda a chave: a chave nunca fica no site. Sem o Worker configurado, a barra fica escondida e o resto do site funciona normalmente.
+A barra mostra os jogos da semana atual (segunda a domingo) do Brasileirão Série A, Paulista, Carioca, Copa do Brasil, Libertadores e Sul-Americana, com atualização a cada 60 segundos. Nas competições continentais (Libertadores e Sul-Americana) só aparecem jogos com time brasileiro. Ela usa a API-Football por meio de um Worker da Cloudflare, que guarda a chave: a chave nunca fica no site. Sem o Worker configurado, a barra fica escondida e o resto do site funciona normalmente.
 
-1. Em dash.cloudflare.com, abra **Workers & Pages > Create > Create Worker**, dê o nome `buba-resultados` e clique em **Deploy**. Depois clique em **Edit code**, apague o exemplo, cole o conteúdo de `worker/api-football-worker.js` e clique em **Deploy**.
+1. Em dash.cloudflare.com, abra **Workers & Pages > Create > Create Worker**, dê o nome `buba-resultados` e clique em **Deploy**. Depois clique em **Edit code**, apague o exemplo, cole o conteúdo de `api-football-worker.js` e clique em **Deploy**.
 2. Em **Settings > Variables and Secrets**, adicione `API_FOOTBALL_KEY` (tipo **Secret**, com a chave da API-Football) e `ALLOWED_ORIGIN` (tipo texto, com o endereço do site, por exemplo `https://memoriasdojoao.github.io`).
 3. Copie o endereço do Worker (`https://buba-resultados.SEU-USUARIO.workers.dev`) e cole em `ticker.endpoint` no `site-config.js`.
 
-Para controlar o consumo de requisições, o Worker só consulta a API quando precisa: a cada 60 segundos para ligas com jogo ao vivo ou prestes a começar, e a cada 30 minutos nos demais casos (`HOT_SECONDS` e `IDLE_SECONDS`). Muitos aparelhos abertos ao mesmo tempo não aumentam o consumo, porque dividem a mesma resposta. O plano gratuito da API-Football tem 100 requisições por dia e pode não incluir a temporada atual; nesse caso a barra avisa que os dados estão indisponíveis, sem inventar resultados.
+O Worker acompanha Série A (71), Copa do Brasil (73), Sul-Americana (11) e Libertadores (13) por padrão. Paulista e Carioca são descobertos sozinhos pela API na temporada atual; para fixar outros campeonatos, defina a variável `LEAGUES` com os ids separados por vírgula (ex.: `71,73,11,13,475`).
+
+Para controlar o consumo de requisições, o Worker só consulta a API quando precisa: a cada 60 segundos para ligas com jogo ao vivo ou prestes a começar, e a cada 2 horas nos demais casos (`HOT_SECONDS` e `IDLE_SECONDS`). Muitos aparelhos abertos ao mesmo tempo não aumentam o consumo, porque dividem a mesma resposta. O plano gratuito da API-Football tem 100 requisições por dia e pode não incluir a temporada atual; nesse caso a barra avisa que os dados estão indisponíveis, sem inventar resultados.

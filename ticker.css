@@ -11,7 +11,7 @@
 .tk-track{display:flex;height:100%;width:max-content;will-change:transform}
 .tk-item{flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;border-right:1px solid var(--ln);white-space:nowrap}
 .tk-item.live{background:color-mix(in srgb,var(--live) 7%,transparent)}
-.tk-comp{font-size:11px;color:var(--mu)}
+.tk-comp{flex:none;padding:3px 6px;border:1px solid var(--ln);border-radius:4px;background:color-mix(in srgb,var(--mu) 7%,transparent);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}
 .tk-team{display:flex;align-items:center;gap:6px;font-weight:600}
 .tk-team img{width:20px;height:20px;object-fit:contain}
 .tk-score{display:flex;align-items:baseline;justify-content:center;gap:5px;min-width:54px;font:700 21px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif}

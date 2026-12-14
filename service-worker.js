@@ -1,4 +1,4 @@
-const CACHE='buba-v2';
+const CACHE='buba-v3';
 const CORE=['./index.html','./manifest.webmanifest','./apple-touch-icon.png','./favicon-96x96.png','./icon-192.png','./icon-512.png','./buba-logo-transparente-500w.png','./site-config.js','./ticker.css','./ticker.js','./feliphe-profile.jpg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>Promise.all(CORE.map(url=>cache.add(url).catch(()=>{})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
