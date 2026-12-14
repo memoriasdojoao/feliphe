@@ -107,7 +107,7 @@ main{padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-in
 .gate{padding:max(12px,env(safe-area-inset-top)) 14px 14px}.gate-card{padding:18px}.gate-card h1{font-size:24px;text-align:center}.gate-card .hint{text-align:center}.avatar{width:84px;height:84px;margin-bottom:8px}
 .top{align-items:center}.top .act{margin-left:0}.halves{gap:12px}.half{min-height:150px;padding:20px;border-radius:12px}.cx{text-align:center}
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.bar h1{flex:1 1 auto;min-width:0}
-#lista .bar .act{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:stretch}#lista .bar .act .btn{min-height:42px}
+#lista .bar .act{width:100%;display:grid;grid-template-columns:42px repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}#lista .bar .act .btn{min-height:42px}
 #lista .bar .act .msg{grid-column:1/-1;text-align:center}#lista .bar .act .msg:empty{display:none}
 #alv .bar .act{width:auto}
 .flt{grid-template-columns:minmax(0,1fr)}.flt .lk{justify-self:center}
@@ -348,7 +348,7 @@ function clr(){$('q').value='';$('fx').querySelectorAll('select,input').forEach(
 function row(r){const t=T[K],cl=K=='j'?D.c.filter(x=>matches(r,x)):D.j.filter(x=>matches(x,r)),c=cl.length;
 const st=K=='j'?[['Pé',r.pe],['Idade',r.idade],['Altura',show('altura',r.altura)],['Min.',r.min],['Gols',r.gols],['Assist.',r.assist],['Valor',show('valor',r.valor)],['Salário',show('salario',r.salario)]]:[['Divisão',r.div],['Ofertas',offers(r).length]];
 const tm=K=='j'&&/^https:\/\//i.test(r.link||'')?`<a class="tm" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" title="Abrir no Transfermarkt" aria-label="Abrir no Transfermarkt">TM</a>`:'';
-return `<div class="row${SELMODE&&SEL.has(r.id)?' sel':''}" role="button" tabindex="0" data-id="${r.id}"${SELMODE?` aria-selected="${SEL.has(r.id)}"`:''}>${flag(r[t.geo])||'<span class="fl nf">–</span>'}<div class="mn"><b>${esc(r[t.main]||'Sem nome')}</b>${tm}<small>${esc(r[t.geo])}</small>${K=='c'&&offers(r).length?`<small>${offers(r).length} oferta${offers(r).length===1?'':'s'} cadastrada${offers(r).length===1?'':'s'}</small>`:''}${K=='c'&&r.notas?`<small>${esc(r.notas)}</small>`:''}</div>${r.pos&&K=='j'?`<span class="tag">${esc(r.pos)}</span>`:''}${c&&K=='c'?`<span class="tag m">${c+(c>1?' jogadores compatíveis':' jogador compatível')}</span>`:''}<div class="st">${st.filter(x=>has(x[1])).map(x=>`<span><b>${esc(x[1])}</b>${x[0]}</span>`).join('')}</div>${K=='j'&&c?`<div class="cm"><span class="msg">Clubes com perfil compatível:</span>${cl.map(x=>`<button class="chip" data-club="${x.id}">${flag(x.pais)}${esc(x.clube)}</button>`).join('')}</div>`:''}</div>`}
+return `<div class="row${SELMODE&&SEL.has(String(r.id))?' sel':''}" role="button" tabindex="0" data-id="${r.id}"${SELMODE?` aria-selected="${SEL.has(String(r.id))}"`:''}>${flag(r[t.geo])||'<span class="fl nf">–</span>'}<div class="mn"><b>${esc(r[t.main]||'Sem nome')}</b>${tm}<small>${esc(r[t.geo])}</small>${K=='c'&&offers(r).length?`<small>${offers(r).length} oferta${offers(r).length===1?'':'s'} cadastrada${offers(r).length===1?'':'s'}</small>`:''}${K=='c'&&r.notas?`<small>${esc(r.notas)}</small>`:''}</div>${r.pos&&K=='j'?`<span class="tag">${esc(r.pos)}</span>`:''}${c&&K=='c'?`<span class="tag m">${c+(c>1?' jogadores compatíveis':' jogador compatível')}</span>`:''}<div class="st">${st.filter(x=>has(x[1])).map(x=>`<span><b>${esc(x[1])}</b>${x[0]}</span>`).join('')}</div>${K=='j'&&c?`<div class="cm"><span class="msg">Clubes com perfil compatível:</span>${cl.map(x=>`<button class="chip" data-club="${x.id}">${flag(x.pais)}${esc(x.clube)}</button>`).join('')}</div>`:''}</div>`}
 function render(){selSync();const nj=D.j.length,nc=D.c.length;
 $('nj').textContent=nj+(nj==1?' cadastrado':' cadastrados');$('nc').textContent=nc+(nc==1?' cadastrado':' cadastrados');
 const m=D.j.filter(r=>D.c.some(x=>matches(r,x))).length;
@@ -451,12 +451,12 @@ return String(a[T[K].main]||'').localeCompare(String(b[T[K].main]||''),'pt-BR',{
 
 function selSync(){const b=$('selbar');if(!b)return;const on=SELMODE&&(K=='j'||K=='c');b.hidden=!on;if(!on)return;$('seln').textContent=SEL.size+(SEL.size==1?' selecionado':' selecionados');$('selpos').hidden=K!='j'}
 function selMode(){SELMODE=!SELMODE;SEL.clear();$('selbtn').textContent=SELMODE?'Cancelar seleção':'Selecionar';render()}
-function selToggle(id){SEL.has(id)?SEL.delete(id):SEL.add(id);render()}
+function selToggle(id){id=String(id);SEL.has(id)?SEL.delete(id):SEL.add(id);render()}
 function selClear(){SEL.clear();render()}
-function selDel(){if(!SEL.size)return;const itens=[...SEL].map(id=>D[K].findIndex(x=>x.id==id)).filter(i=>i>=0).sort((a,b)=>a-b).map(i=>({i,reg:D[K][i]}));const n=itens.length;D[K]=D[K].filter(x=>!SEL.has(x.id));SEL.clear();save();render();aviso(n+(n==1?' registro excluído.':' registros excluídos.'),'Desfazer',()=>{itens.forEach(({i,reg})=>D[K].splice(i,0,reg));save();render()})}
-function selExp(){const regs=D[K].filter(r=>SEL.has(r.id));if(!regs.length)return;dl('buba-selecao-'+dayKey()+'.json',JSON.stringify(regs,null,2),'application/json')}
+function selDel(){if(!SEL.size)return;const itens=[...SEL].map(id=>D[K].findIndex(x=>String(x.id)==id)).filter(i=>i>=0).sort((a,b)=>a-b).map(i=>({i,reg:D[K][i]}));const n=itens.length;D[K]=D[K].filter(x=>!SEL.has(String(x.id)));SEL.clear();save();render();aviso(n+(n==1?' registro excluído.':' registros excluídos.'),'Desfazer',()=>{itens.forEach(({i,reg})=>D[K].splice(i,0,reg));save();render()})}
+function selExp(){const regs=D[K].filter(r=>SEL.has(String(r.id)));if(!regs.length)return;dl('buba-selecao-'+dayKey()+'.json',JSON.stringify(regs,null,2),'application/json')}
 function selPos(){if(!SEL.size)return;$('dc').innerHTML=`<h3 class="hd"><span>Mudar posição</span></h3><p class="hint">${SEL.size} jogador${SEL.size==1?'':'es'} selecionado${SEL.size==1?'':'s'}.</p><label>Nova posição<select id="sp">${PN.map(p=>`<option>${esc(p)}</option>`).join('')}</select></label><div class="ba"><button class="btn" onclick="selPosApply()">Aplicar</button><button class="btn g" onclick="$('dlg').close()">Cancelar</button></div>`;$('dlg').showModal()}
-function selPosApply(){const v=$('sp').value;D[K].forEach(r=>{if(!SEL.has(r.id))return;const antes=r.pos??'';r.pos=v;mark(r,'edit',{pos:antes})});SEL.clear();save();$('dlg').close();render()}
+function selPosApply(){const v=$('sp').value;D[K].forEach(r=>{if(!SEL.has(String(r.id)))return;const antes=r.pos??'';r.pos=v;mark(r,'edit',{pos:antes})});SEL.clear();save();$('dlg').close();render()}
 
 function aviso(txt,acao,fn,ms){const t=$('toast');if(!t)return;clearTimeout(uTmr);t.innerHTML=`<span>${esc(txt)}</span>`+(acao?`<button type="button" class="lk" id="t-undo">${esc(acao)}</button>`:'');t.hidden=false;if(acao){$('t-undo').onclick=()=>{t.hidden=true;clearTimeout(uTmr);fn&&fn()}}uTmr=setTimeout(()=>{t.hidden=true},ms||6000)}
 
