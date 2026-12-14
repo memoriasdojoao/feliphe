@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://*.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>BUBA</title>
 <meta name="claude:search" content="Painel de scouting de futebol com duas listas: jogadores e clubes. Cada registro mostra a bandeira do país, abre para edição ao clicar e pode ser adicionado por texto, arquivo de texto ou campo a campo. Parecido com um CRM de intermediação de jogadores.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#14532d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BUBA"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -135,8 +135,13 @@ main{padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-in
 .neg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}.neg small{display:block;color:var(--mu)}
 .half .big{font-size:clamp(30px,4.4vw,56px);overflow-wrap:normal}
 @media(max-width:640px){.half .big{font-size:clamp(40px,11vw,56px)}.bar .me-btn{order:1}#lista .bar .act,#alv .bar .act{order:2}.me-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Icones translucidos dos cards da tela inicial */
+.half{position:relative;overflow:hidden}.half>span{position:relative;z-index:1}
+.half.a{--tb:var(--h1)}.half.b{--tb:var(--h2)}.half.c{--tb:var(--h3)}
+.half-ic{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:74%;max-width:300px;height:auto;opacity:.15;pointer-events:none}
+@media(max-width:640px){.half-ic{width:auto;height:104%;max-width:none;right:2%}}
 </style>
-</head>
+<link rel="stylesheet" href="ticker.css"></head>
 <body>
 <div id="gate" class="gate" hidden><form class="gate-card" novalidate onsubmit="unlock(event)"><div class="avatar" id="avatar">FP</div><h1 class="brand"><img src="buba-logo-transparente-500w.png" alt="BUBA"></h1><p class="hint">Informe sua senha para entrar.</p><label>Senha<input id="pin" type="password" inputmode="numeric" enterkeyhint="go" autocomplete="current-password" required></label><button class="btn" type="submit">Entrar</button><p class="msg" id="login-msg" role="status"></p><details><summary>Usar foto por link</summary><label>URL pública da foto<input id="photo-url" type="text" inputmode="url" placeholder="https://..." onchange="setPhoto(this.value,true)"></label><p class="msg">O link fica salvo neste navegador. Para aparecer em todos os aparelhos, configure-o no arquivo de implantação.</p></details></form></div>
 <div id="app">
@@ -144,9 +149,9 @@ main{padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-in
 <section id="home">
 <div class="top"><div class="top-copy"><h1 class="brand"><img src="buba-logo-transparente-500w.png" alt="BUBA"></h1><p class="sub">Jogadores disponíveis e clubes em busca de reforços.</p></div><div class="act"><button class="theme-btn" type="button" onclick="toggleTheme()" aria-label="Alternar tema"><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A8.8 8.8 0 0 1 9.8 3.2 8.9 8.9 0 1 0 20.8 14.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
 <nav class="halves">
-<a class="half a" href="#jogadores"><span class="big">Jogadores</span><span id="nj"></span><span class="go">Ver jogadores</span></a>
-<a class="half b" href="#clubes"><span class="big">Clubes</span><span id="nc"></span><span class="go">Ver clubes</span></a>
-<a class="half c" href="#alvos"><span class="big">Alvos</span><span id="na"></span><span class="go">Ver alvos</span></a>
+<a class="half a" href="#jogadores"><svg class="half-ic" viewBox="0 24 220 126" fill="currentColor" aria-hidden="true"><path d="M18 44C18 38 23 34 29 34H64C70 34 74 37 76 42L80 56C94 62 116 64 140 70C166 77 194 84 206 98C211 104 207 112 199 112H30C22 112 16 106 16 98Z"/><path d="M14 116H202C206 116 208 118 207 121L205 126H17C14 126 12 123 14 116Z"/><path d="M29 128h10l-2 14h-6zM71 128h10l-2 14h-6zM123 128h10l-2 14h-6zM171 128h10l-2 14h-6z"/><path d="M88 62L100 74M104 66L116 78M120 70L130 80M30 100C70 96 120 98 192 104" fill="none" stroke-width="4" stroke-linecap="round" style="stroke:var(--tb)"/></svg><span class="big">Jogadores</span><span id="nj"></span><span class="go">Ver jogadores</span></a>
+<a class="half b" href="#clubes"><svg class="half-ic" viewBox="0 0 220 200" fill="currentColor" aria-hidden="true"><g transform="translate(4 80) rotate(-8) scale(.66)"><path d="M0 8Q40 0 80 8V50C80 78 56 96 40 104C24 96 0 78 0 50Z"/><path d="M0 38H80" fill="none" stroke-width="6" style="stroke:var(--tb)"/></g><g transform="translate(158 72) rotate(8) scale(.66)"><path d="M0 8Q40 0 80 8V50C80 78 56 96 40 104C24 96 0 78 0 50Z"/><path d="M40 8V104" fill="none" stroke-width="6" style="stroke:var(--tb)"/></g><g transform="translate(58 20) scale(1.3)"><path d="M0 8Q40 0 80 8V50C80 78 56 96 40 104C24 96 0 78 0 50Z"/><path d="M0 44H80" fill="none" stroke-width="5" style="stroke:var(--tb)"/><path d="M40 16L45 30H60L48 39L52 54L40 45L28 54L32 39L20 30H35Z" style="fill:var(--tb)"/></g></svg><span class="big">Clubes</span><span id="nc"></span><span class="go">Ver clubes</span></a>
+<a class="half c" href="#alvos"><svg class="half-ic" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="100" cy="100" r="82" stroke-width="12"/><circle cx="100" cy="100" r="54" stroke-width="12"/><circle cx="100" cy="100" r="26" stroke-width="12"/><circle cx="100" cy="100" r="8" fill="currentColor" stroke="none"/><path d="M100 0V24M100 176V200M0 100H24M176 100H200" stroke-width="8" stroke-linecap="round"/></svg><span class="big">Alvos</span><span id="na"></span><span class="go">Ver alvos</span></a>
 </nav>
 <p class="cx" id="cx"></p>
 </section>
@@ -172,6 +177,7 @@ main{padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-in
 <dialog id="dlg"><div id="dc" class="dw"></div></dialog>
 <datalist id="cs"></datalist>
 
+<aside id="ticker" class="tk" role="region" aria-label="Resultados de futebol" hidden><div class="tk-label"><span class="tk-dot"></span><b>Resultados</b><span class="tk-stamp"></span></div><div class="tk-view"><div class="tk-track" aria-live="off"></div></div></aside>
 <script src="./site-config.js"></script>
 <script>
 const FL=[
@@ -225,25 +231,27 @@ const FL=[
 ['Gana/Ghana','h:ce1126,fcd116,006b3f+c:15,10,2.5,000'],
 ['Camarões/Cameroon','v:007a5e,ce1126,fcd116'],
 ['Costa do Marfim','v:f77f00,fff,009e60']];
-const FD={j:[['nome','Nome'],['nac','Nacionalidade'],['pos','Posição'],['idade','Idade'],['altura','Altura'],['min','Minutos na temporada'],['gols','Gols'],['assist','Assistências'],['valor','Valor de transferência'],['salario','Salário'],['link','Link do Transfermarkt']],
-c:[['clube','Clube'],['pais','País'],['div','Divisão'],['pos','Posição procurada'],['valor','Valor'],['imax','Idade máxima'],['amin','Altura mínima'],['mmin','Minutos mínimos'],['gmin','Gols mínimos'],['smin','Assistências mínimas'],['rep','Representante'],['whats','WhatsApp'],['notas','Notas']]};
-const FX={j:[['nac','s'],['pos','s'],['idade','n'],['altura','h'],['min','n'],['gols','n'],['assist','n'],['valor','n'],['salario','n']],c:[['pais','s'],['div','s'],['pos','s'],['valor','n'],['imax','n'],['amin','h'],['mmin','n'],['gmin','n'],['smin','n']]};
+const FD={j:[['nome','Nome'],['nac','Nacionalidade'],['pos','Posição'],['pe','Pé dominante'],['idade','Idade'],['altura','Altura'],['min','Minutos na temporada'],['gols','Gols'],['assist','Assistências'],['valor','Valor de transferência'],['salario','Salário'],['link','Link do Transfermarkt']],
+c:[['clube','Clube'],['pais','País'],['div','Divisão'],['pos','Posição procurada'],['valor','Valor'],['imax','Idade máxima'],['amin','Altura mínima'],['mmin','Minutos mínimos'],['gmin','Gols mínimos'],['smin','Assistências mínimas'],['pe','Pé preferido'],['rep','Representante'],['whats','WhatsApp'],['notas','Notas']]};
+const FX={j:[['nac','s'],['pos','s'],['pe','s'],['idade','n'],['altura','h'],['min','n'],['gols','n'],['assist','n'],['valor','n'],['salario','n']],c:[['pais','s'],['div','s'],['pos','s'],['valor','n'],['imax','n'],['amin','h'],['mmin','n'],['gmin','n'],['smin','n']]};
 const T={j:{t:'Jogadores',s:'jogador',p:'jogadores',main:'nome',geo:'nac',ng:'Sem nacionalidade'},c:{t:'Clubes',s:'clube',p:'clubes',main:'clube',geo:'pais',ng:'Sem país'}};
 const R={jogadores:'j',clubes:'c',alvos:'a'};
+const PE=['Destro','Canhoto','Ambidestro'];
 const POS=[['Goleiro','goleiro|goalkeeper|gk'],['Zagueiro','zagueiro|defensor|cb'],['Lateral direito','lateral direito|ld|rb'],['Lateral esquerdo','lateral esquerdo|le|lb'],['Volante','volante|cdm'],['Meia','meia|meio campo|meio-campista|meio campista|cm|cam|meia atacante'],['Extremo','extremo|ponta|ponta direita|ponta esquerda|winger'],['Atacante','atacante|centroavante|ca|st|cf']];
 const PN=POS.map(p=>p[0]),DIV=['1ª Divisão','2ª Divisão','3ª Divisão'];
 const NUMK={idade:1,altura:1,min:1,gols:1,assist:1,valor:1,salario:1,imax:1,amin:1,mmin:1,gmin:1,smin:1},HS=Array.from({length:9},(_,i)=>170+i*5);
 const EX={j:'Nome: Fulano de Tal\nNacionalidade: Brasil\nPosição: Atacante\nIdade: 24\nAltura: 1,85\nValor: 50.000\n\nNome: Outro Jogador\nNacionalidade: Portugal\nPosição: Zagueiro',c:'Clube: Exemplo FC\nPaís: Portugal\nDivisão: 1\nPosição: Zagueiro\nValor: 500.000\nIdade máxima: 25\nAltura mínima: 1,85\nGols mínimos: 5\nRepresentante: Nome do representante\nWhatsApp: 55 11 99999-9999'};
-let K='',E='',PL='',pend=null,tmr,D={j:[],c:[],n:[]};
+const FBC=window.SCOUTING_CONFIG?.firebase||{};
+let SY={tok:'',exp:0,rev:+(localStorage.getItem('scout-rev')||0),msg:'',at:'',t:null,busy:false,live:false},K='',E='',PL='',pend=null,tmr,D={j:[],c:[],n:[]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const has=v=>v!==''&&v!=null,cap=s=>s.replace(/(^|\s)\S/g,c=>c.toUpperCase());
-const CR=[['imax','idade','max'],['amin','altura','min'],['mmin','min','min'],['gmin','gols','min'],['smin','assist','min']],PF=CR.map(x=>x[0]),OF=[['pos','Posição procurada'],['valor','Valor'],['imax','Idade máxima'],['amin','Altura mínima'],['mmin','Minutos mínimos'],['gmin','Gols mínimos'],['smin','Assistências mínimas']];
+const CR=[['imax','idade','max'],['amin','altura','min'],['mmin','min','min'],['gmin','gols','min'],['smin','assist','min']],PF=[...CR.map(x=>x[0]),'pe'],OF=[['pos','Posição procurada'],['valor','Valor'],['imax','Idade máxima'],['amin','Altura mínima'],['mmin','Minutos mínimos'],['gmin','Gols mínimos'],['smin','Assistências mínimas'],['pe','Pé preferido']];
 const offers=c=>Array.isArray(c.ofertas)?c.ofertas:(c.pos||has(c.valor)||PF.some(k=>has(c[k]))?[Object.fromEntries(['pos','valor',...PF].filter(k=>has(c[k])).map(k=>[k,c[k]]))]:[]);
-const okp=(p,c)=>!!p.pos&&p.pos===c.pos&&CR.every(([ck,pk,t])=>!has(c[ck])||(has(p[pk])&&(t=='max'?p[pk]<=c[ck]:p[pk]>=c[ck])));
+const okp=(p,c)=>!!p.pos&&p.pos===c.pos&&CR.every(([ck,pk,t])=>!has(c[ck])||(has(p[pk])&&(t=='max'?p[pk]<=c[ck]:p[pk]>=c[ck])))&&(!c.pe||p.pe==='Ambidestro'||p.pe===c.pe);
 const matches=(p,c)=>offers(c).some(o=>okp(p,o));
-const save=()=>{try{localStorage.setItem('scout-v2',JSON.stringify(D))}catch(e){}};
+const save=()=>{try{localStorage.setItem('scout-v2',JSON.stringify(D))}catch(e){}syPush()};
 const show=(k,v,e)=>!has(v)?'':k=='valor'||k=='salario'?(+v).toLocaleString('pt-BR'):k=='altura'||k=='amin'?(v/100).toFixed(2).replace('.',',')+(e?'':' m'):v;
 const DDI={Brasil:[55,/^\d{10,11}$/],Portugal:[351,/^\d{9}$/]};
 function wn(v,p){const d=String(v||'').replace(/\D/g,'').replace(/^00/,''),x=DDI[p];return x&&x[1].test(d)?x[0]+d:d}
@@ -258,6 +266,7 @@ function fix(k,v,p){v=String(v??'').trim();if(!v)return[''];
 if(k=='pos'){const p=PM[norm(v)];return p?[p]:['',`posição “${v}” não reconhecida`]}
 if(k=='div'){const s=norm(v),i=/prim/.test(s)?1:/segu/.test(s)?2:/terc/.test(s)?3:(s.match(/\d/)||[])[0];return i>=1&&i<=3?[i+'ª Divisão']:['',`divisão “${v}” não reconhecida (use 1, 2 ou 3)`]}
 if(k=='nac'||k=='pais'){const s=norm(v);if(PM[s])return['',`“${v}” é uma posição, não um país`];const e=FM[s];return e?[e[0]]:[cap(v),`sem bandeira cadastrada para “${v}”`]}
+if(k=='pe'){const s=norm(v),m=/ambi|ambos|both/.test(s)?'Ambidestro':/canh|esq|left/.test(s)?'Canhoto':/dest|dir|right/.test(s)?'Destro':/qualq|any|indif|sem pref|tanto faz|todos/.test(s)?'':null;return m===null?['',`pé “${v}” não reconhecido (use Destro, Canhoto ou Ambidestro)`]:[m]}
 if(k=='whats'){const d=wn(v,p);return d.length>=11&&d.length<=15?[d]:['',`WhatsApp “${v}” inválido (use DDD e número; fora de Brasil e Portugal, inclua o código do país)`]}
 return NUMK[k]?pn(k,v):[v]}
 function clean(r,kd,w,who){FD[kd].forEach(([k,l])=>{const [v,m]=fix(k,r[k],r.pais);
@@ -282,7 +291,7 @@ return `<div><label>${l}</label><div class="two">${a('a')}${a('b')}</div></div>`
 function clr(){$('q').value='';$('fx').querySelectorAll('select,input').forEach(e=>e.value='');render()}
 
 function row(r){const t=T[K],cl=K=='j'?D.c.filter(x=>matches(r,x)):D.j.filter(x=>matches(x,r)),c=cl.length;
-const st=K=='j'?[['Idade',r.idade],['Altura',show('altura',r.altura)],['Min.',r.min],['Gols',r.gols],['Assist.',r.assist],['Valor',show('valor',r.valor)],['Salário',show('salario',r.salario)]]:[['Divisão',r.div],['Ofertas',offers(r).length]];
+const st=K=='j'?[['Pé',r.pe],['Idade',r.idade],['Altura',show('altura',r.altura)],['Min.',r.min],['Gols',r.gols],['Assist.',r.assist],['Valor',show('valor',r.valor)],['Salário',show('salario',r.salario)]]:[['Divisão',r.div],['Ofertas',offers(r).length]];
 const tm=K=='j'&&/^https:\/\//i.test(r.link||'')?`<a class="tm" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" title="Abrir no Transfermarkt" aria-label="Abrir no Transfermarkt">TM</a>`:'';
 return `<div class="row" role="button" tabindex="0" data-id="${r.id}">${flag(r[t.geo])||'<span class="fl nf">–</span>'}<div class="mn"><b>${esc(r[t.main]||'Sem nome')}</b>${tm}<small>${esc(r[t.geo])}</small>${K=='c'&&offers(r).length?`<small>${offers(r).length} oferta${offers(r).length===1?'':'s'} cadastrada${offers(r).length===1?'':'s'}</small>`:''}${K=='c'&&r.notas?`<small>${esc(r.notas)}</small>`:''}</div>${r.pos&&K=='j'?`<span class="tag">${esc(r.pos)}</span>`:''}${c&&K=='c'?`<span class="tag m">${c+(c>1?' jogadores compatíveis':' jogador compatível')}</span>`:''}<div class="st">${st.filter(x=>has(x[1])).map(x=>`<span><b>${esc(x[1])}</b>${x[0]}</span>`).join('')}</div>${K=='j'&&c?`<div class="cm"><span class="msg">Clubes com perfil compatível:</span>${cl.map(x=>`<button class="chip" data-club="${x.id}">${flag(x.pais)}${esc(x.clube)}</button>`).join('')}</div>`:''}</div>`}
 function render(){const nj=D.j.length,nc=D.c.length;
@@ -294,7 +303,7 @@ $('home').hidden=!!K;$('lista').hidden=K!='j'&&K!='c';$('alv').hidden=K!='a';
 if(!K){document.title='BUBA';return}
 if(K=='a'){document.title='Alvos | BUBA';rAlvos();return}
 const t=T[K],all=D[K];document.title=t.t+' | BUBA';$('ttl').textContent=t.t;
-FX[K].forEach(([k,ty])=>{if(ty=='s')opts($('s_'+k),k=='pos'?PN:k=='div'?DIV:[...new Set(all.map(r=>r[k]).filter(Boolean))].sort(),'Todos')});
+FX[K].forEach(([k,ty])=>{if(ty=='s')opts($('s_'+k),k=='pos'?PN:k=='div'?DIV:k=='pe'?PE:[...new Set(all.map(r=>r[k]).filter(Boolean))].sort(),'Todos')});
 const q=norm($('q').value),ok=(v,a,b)=>(a===''&&b==='')||(has(v)&&(a===''||v>=+a)&&(b===''||v<=+b));
 const act=[...$('fx').querySelectorAll('select,input')].filter(e=>e.value).length+(q?1:0);
 $('fc').textContent=act?`(${act} ativo${act>1?'s':''})`:'';
@@ -306,14 +315,14 @@ if(!rows.length){$('items').innerHTML=`<div class="empty">${all.length?'Nenhum r
 const g={};rows.forEach(r=>(g[r[t.geo]||t.ng]??=[]).push(r));
 $('items').innerHTML=Object.keys(g).sort().map(p=>`<h2 class="gh">${esc(p)}<span>${g[p].length}</span></h2>`+g[p].sort((a,b)=>String(a[t.main]||'').localeCompare(String(b[t.main]||''))).map(row).join('')).join('')}
 
-function perfil(c){const a=[has(c.imax)&&'até '+c.imax+' anos',has(c.amin)&&'altura a partir de '+show('amin',c.amin),has(c.mmin)&&'mínimo de '+c.mmin+' minutos',has(c.gmin)&&'mínimo de '+c.gmin+' gols',has(c.smin)&&'mínimo de '+c.smin+' assistências'].filter(Boolean);return a.length?'Perfil: '+a.join(', ')+'.':''}
+function perfil(c){const a=[has(c.imax)&&'até '+c.imax+' anos',has(c.amin)&&'altura a partir de '+show('amin',c.amin),has(c.mmin)&&'mínimo de '+c.mmin+' minutos',has(c.gmin)&&'mínimo de '+c.gmin+' gols',has(c.smin)&&'mínimo de '+c.smin+' assistências',c.pe&&'pé '+c.pe.toLowerCase()].filter(Boolean);return a.length?'Perfil: '+a.join(', ')+'.':''}
 function alvos(){const m={};D.c.forEach(c=>offers(c).forEach(o=>{if(o.pos&&!D.j.some(p=>okp(p,o)))(m[o.pos]??=[]).push({club:c,offer:o})}));return PN.filter(p=>m[p]).map(p=>[p,m[p]])}
 function arow(entry){const {club:c,offer:o}=entry,st=[['Divisão',c.div],['Valor',show('valor',o.valor)]].filter(x=>has(x[1]));return `<div class="row" role="button" tabindex="0" data-club="${c.id}">${flag(c.pais)||'<span class="fl nf">–</span>'}<div class="mn"><b>${esc(c.clube)}</b><small>${esc(c.pais)}</small><small class="pf2">${esc(perfil(o)||o.pos||'Oferta sem posição')}</small></div><div class="st">${st.map(x=>`<span><b>${esc(x[1])}</b>${x[0]}</span>`).join('')}</div></div>`}
 function rAlvos(){const a=alvos();
 $('aitems').innerHTML=a.length?a.map(([p,l])=>`<h2 class="gh">${p}<span>${l.length} ${l.length>1?'clubes procuram':'clube procura'}</span></h2>`+l.map(arow).join('')).join(''):`<div class="empty">${D.c.length?'Nenhum alvo em aberto: todo clube tem ao menos um jogador compatível.':'Cadastre clubes com a posição procurada para ver os alvos.'}</div>`}
 function profileHtml(o){return `<b>${esc(o.pos||'Oferta sem posição')}</b><small>${esc(perfil(o))}</small>`}
 function clubView(cid){K='c';const c=D.c.find(x=>x.id==cid);if(!c)return;E=cid;const oo=offers(c),pl=D.j.filter(p=>matches(p,c)),number=wn(c.whats,c.pais),wa=number.length>=11&&number.length<=15?`https://wa.me/${number}`:'';$('dc').innerHTML=`<h3 class="hd">${flag(c.pais)}<span>${esc(c.clube)}</span></h3><p class="hint">${esc(c.pais)}${c.div?' · '+esc(c.div):''}</p>${c.notas?`<p>${esc(c.notas)}</p>`:''}<h4>Ofertas (${oo.length})</h4>${oo.map(o=>`<section class="offer-card">${profileHtml(o)}${has(o.valor)?`<small>Valor: ${esc(show('valor',o.valor))}</small>`:''}</section>`).join('')||'<p class="msg">Nenhuma oferta cadastrada.</p>'}<h4>Jogadores compatíveis (${pl.length})</h4>${pl.map(p=>`<button class="chip" data-player="${p.id}">${esc(p.nome)} · ${esc(p.pos||'')}</button>`).join('')||'<p class="msg">Nenhum jogador compatível cadastrado.</p>'}<div class="ba">${wa?`<a class="btn" href="${wa}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp do clube</a>`:'<span class="msg">Cadastre um número de WhatsApp válido no clube.</span>'}<button class="btn g" onclick="negForm()">Registrar negociação</button><button class="btn g" onclick="edit(E,true)">Editar clube</button><button class="btn g" onclick="$('dlg').close()">Fechar</button></div>`;$('dlg').showModal()}
-function playerView(pid){K='j';const p=D.j.find(x=>x.id==pid);if(!p)return;E=pid;const cm=D.c.filter(c=>matches(p,c));$('dc').innerHTML=`<h3 class="hd">${flag(p.nac)}<span>${esc(p.nome)}</span></h3><p>${[p.nac,p.pos,p.idade&&p.idade+' anos',p.altura&&show('altura',p.altura),p.min&&p.min+' min',p.gols&&p.gols+' gols',p.assist&&p.assist+' assistências'].filter(Boolean).map(esc).join(' · ')}</p>${has(p.valor)?`<p>Valor: ${esc(show('valor',p.valor))}</p>`:''}${has(p.salario)?`<p>Salário: ${esc(show('salario',p.salario))}</p>`:''}${/^https:\/\//i.test(p.link||'')?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Abrir Transfermarkt</a></p>`:''}<h4>Clubes compatíveis</h4>${cm.map(c=>`<button class="chip" data-club="${c.id}">${flag(c.pais)}${esc(c.clube)}</button>`).join('')||'<p class="msg">Nenhum clube compatível.</p>'}<div class="ba"><button class="btn" onclick="edit(E,true)">Editar jogador</button><button class="btn g" onclick="$('dlg').close()">Fechar</button></div>`;$('dlg').showModal()}
+function playerView(pid){K='j';const p=D.j.find(x=>x.id==pid);if(!p)return;E=pid;const cm=D.c.filter(c=>matches(p,c));$('dc').innerHTML=`<h3 class="hd">${flag(p.nac)}<span>${esc(p.nome)}</span></h3><p>${[p.nac,p.pos,p.pe&&'Pé '+p.pe.toLowerCase(),p.idade&&p.idade+' anos',p.altura&&show('altura',p.altura),p.min&&p.min+' min',p.gols&&p.gols+' gols',p.assist&&p.assist+' assistências'].filter(Boolean).map(esc).join(' · ')}</p>${has(p.valor)?`<p>Valor: ${esc(show('valor',p.valor))}</p>`:''}${has(p.salario)?`<p>Salário: ${esc(show('salario',p.salario))}</p>`:''}${/^https:\/\//i.test(p.link||'')?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Abrir Transfermarkt</a></p>`:''}<h4>Clubes compatíveis</h4>${cm.map(c=>`<button class="chip" data-club="${c.id}">${flag(c.pais)}${esc(c.clube)}</button>`).join('')||'<p class="msg">Nenhum clube compatível.</p>'}<div class="ba"><button class="btn" onclick="edit(E,true)">Editar jogador</button><button class="btn g" onclick="$('dlg').close()">Fechar</button></div>`;$('dlg').showModal()}
 function openClub(cid){if(K=='c'){clubView(cid);return}pend=()=>clubView(cid);location.hash='#clubes';if(K=='c'){const f=pend;pend=null;f()}}
 function openPlayer(pid){if(K=='j'){playerView(pid);return}pend=()=>playerView(pid);location.hash='#jogadores';if(K=='j'){const f=pend;pend=null;f()}}
 function wmsg(p,c){const d=[p.nac,has(p.idade)&&p.idade+' anos',has(p.altura)&&show('altura',p.altura),has(p.gols)&&p.gols+' gols',has(p.assist)&&p.assist+' assistências',has(p.min)&&p.min+' minutos na temporada'].filter(Boolean).join(', ');
@@ -325,10 +334,10 @@ a.classList.toggle('off',!ok);
 if(ok)a.href='https://wa.me/'+n+'?text='+encodeURIComponent(wmsg(p,{pos:c.pos,clube:$('f_clube').value.trim()||c.clube,rep:$('f_rep').value.trim()}));else a.removeAttribute('href');
 $('wh').textContent=ok?'':'Informe o WhatsApp do representante para liberar o botão.'}
 function inp(k,l,r){const v=r[k]??'';
-if(k=='pos'||k=='div')return `<label>${l}<select id="f_${k}"><option value=""></option>${(k=='pos'?PN:DIV).map(o=>`<option${o==v?' selected':''}>${o}</option>`).join('')}</select></label>`;
+if(k=='pos'||k=='div'||k=='pe')return `<label>${l}<select id="f_${k}"><option value=""></option>${(k=='pos'?PN:k=='pe'?PE:DIV).map(o=>`<option${o==v?' selected':''}>${o}</option>`).join('')}</select></label>`;
 return `<label>${l}<input id="f_${k}" value="${esc(show(k,v,1))}"${k==T[K].geo?' list="cs"':''}${NUMK[k]?' inputmode="decimal"':''}${k=='whats'||k=='rep'||k=='clube'?' oninput="wp()"':''}></label>`}
 
-function offerEditor(o,i){return `<details class="offer-edit" open><summary>Oferta ${i+1}</summary><div class="fg">${OF.map(([k,l])=>`<label>${l}${k=='pos'?`<select id="of_${i}_${k}"><option value=""></option>${PN.map(x=>`<option${x==o[k]?' selected':''}>${esc(x)}</option>`).join('')}</select>`:`<input id="of_${i}_${k}" value="${esc(show(k,o[k],1))}" inputmode="decimal">`}</label>`).join('')}</div>${i>0?`<button type="button" class="lk" onclick="removeOffer(${i})">Remover oferta</button>`:''}</details>`}
+function offerEditor(o,i){return `<details class="offer-edit" open><summary>Oferta ${i+1}</summary><div class="fg">${OF.map(([k,l])=>`<label>${l}${k=='pe'?`<select id="of_${i}_pe"><option value="">Qualquer</option>${PE.map(x=>`<option${x==o.pe?' selected':''}>${x}</option>`).join('')}</select>`:k=='pos'?`<select id="of_${i}_${k}"><option value=""></option>${PN.map(x=>`<option${x==o[k]?' selected':''}>${esc(x)}</option>`).join('')}</select>`:`<input id="of_${i}_${k}" value="${esc(show(k,o[k],1))}" inputmode="decimal">`}</label>`).join('')}</div>${i>0?`<button type="button" class="lk" onclick="removeOffer(${i})">Remover oferta</button>`:''}</details>`}
 function readOffers(){return [...document.querySelectorAll('.offer-edit')].map((el,i)=>Object.fromEntries(OF.map(([k])=>{const x=$(`of_${i}_${k}`);return [k,x?x.value:'']}))).map(o=>{const x={};OF.forEach(([k])=>{const [v]=fix(k,o[k]);if(has(v))x[k]=v});return x}).filter(o=>o.pos||has(o.valor)||PF.some(k=>has(o[k])))}
 function addOffer(){const a=readOffers();a.push({});$('offer-list').innerHTML=a.map(offerEditor).join('')}
 function removeOffer(i){const a=readOffers();a.splice(i,1);$('offer-list').innerHTML=a.map(offerEditor).join('')}
@@ -361,7 +370,7 @@ $('txt').value='';$('fi').value='';
 $('im').innerHTML=`${o.n} importado${o.n==1?'':'s'}. Ajustes e avisos:<br>`+o.w.slice(0,8).map(esc).join('<br>')+(o.w.length>8?`<br>e mais ${o.w.length-8}`:'')}
 
 async function cp(){const ls=FD[K].map(f=>f[1]+':').join('\n'),
-s=`# Preencha depois dos dois pontos e deixe em branco o que não souber. Separe os registros com uma linha vazia.\n# Posição: ${PN.join(', ')}.\n# ${K=='j'?'Altura em metros (1,85).':'Divisão: 1, 2 ou 3. WhatsApp com DDD; fora de Brasil e Portugal, inclua o código do país. Idade máxima, Altura mínima (1,85), Minutos, Gols e Assistências mínimos formam o perfil procurado; em branco, sem exigência.'} Valores só com números (50.000).\n${ls}\n`;
+s=`# Preencha depois dos dois pontos e deixe em branco o que não souber. Separe os registros com uma linha vazia.\n# Posição: ${PN.join(', ')}.\n# Pé: Destro, Canhoto ou Ambidestro${K=='c'?' (em branco, o clube aceita qualquer pé)':''}.\n# ${K=='j'?'Altura em metros (1,85).':'Divisão: 1, 2 ou 3. WhatsApp com DDD; fora de Brasil e Portugal, inclua o código do país. Idade máxima, Altura mínima (1,85), Minutos, Gols e Assistências mínimos formam o perfil procurado; em branco, sem exigência.'} Valores só com números (50.000).\n${ls}\n`;
 let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e2){}a.remove()}
 say(ok?'Modelo copiado.':'Não foi possível copiar neste navegador.')}
 
@@ -381,28 +390,60 @@ function dayKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()
 function initGate(){const ok=localStorage.getItem('scout-auth-day')===dayKey();$('app').hidden=!ok;$('gate').hidden=ok;const url=localStorage.getItem('scout-photo-url-v2')||window.SCOUTING_CONFIG?.photoUrl||'';$('photo-url').value=url;setPhoto(url)}
 function sha256Fallback(ascii){const math=Math,words=[],K=[];let prime=2;while(K.length<64){let isPrime=true;for(let i=2;i*i<=prime;i++)if(prime%i===0){isPrime=false;break}if(isPrime){if(words.length<8)words.push((math.sqrt(prime)*4294967296)|0);K.push((math.pow(prime,1/3)*4294967296)|0)}prime++}let msg=ascii+'\x80';while(msg.length%64!==56)msg+='\x00';const bitLen=ascii.length*8;msg+=String.fromCharCode(0,0,0,0,(bitLen>>>24)&255,(bitLen>>>16)&255,(bitLen>>>8)&255,bitLen&255);for(let offset=0;offset<msg.length;offset+=64){const w=[];for(let i=0;i<16;i++){const p=offset+i*4;w[i]=((msg.charCodeAt(p)&255)<<24)|((msg.charCodeAt(p+1)&255)<<16)|((msg.charCodeAt(p+2)&255)<<8)|(msg.charCodeAt(p+3)&255)}for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2],s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3),s1=((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}let[a,b,c,d,e,f,g,h]=words;for(let i=0;i<64;i++){const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)),maj=(a&b)^(a&c)^(b&c),t2=(S0+maj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}words[0]=(words[0]+a)|0;words[1]=(words[1]+b)|0;words[2]=(words[2]+c)|0;words[3]=(words[3]+d)|0;words[4]=(words[4]+e)|0;words[5]=(words[5]+f)|0;words[6]=(words[6]+g)|0;words[7]=(words[7]+h)|0}return words.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
 async function pinDigest(value){if(globalThis.crypto?.subtle&&globalThis.TextEncoder){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}return sha256Fallback(value)}
-async function unlock(e){e.preventDefault();const msg=$('login-msg');msg.textContent='';try{const got=await pinDigest($('pin').value.normalize('NFKC').trim());if(got!==AUTH_HASH){msg.textContent='Senha incorreta.';$('pin').value='';$('pin').focus();return}localStorage.setItem('scout-auth-day',dayKey());if(!localStorage.getItem('scout-created'))localStorage.setItem('scout-created',dayKey());$('pin').value='';initGate();mountMe();go()}catch(err){msg.textContent='Não foi possível validar neste navegador. Abra o endereço HTTPS e tente novamente.';console.error('Falha no login:',err)}}
+async function unlock(e){e.preventDefault();const msg=$('login-msg');msg.textContent='';try{const got=await pinDigest($('pin').value.normalize('NFKC').trim());if(got!==AUTH_HASH){msg.textContent='Senha incorreta.';$('pin').value='';$('pin').focus();return}localStorage.setItem('scout-auth-day',dayKey());if(!localStorage.getItem('scout-created'))localStorage.setItem('scout-created',dayKey());const pv=$('pin').value.normalize('NFKC').trim();$('pin').value='';initGate();mountMe();go();syLogin(pv)}catch(err){msg.textContent='Não foi possível validar neste navegador. Abra o endereço HTTPS e tente novamente.';console.error('Falha no login:',err)}}
 function setPhoto(v,remember=false){const a=$('avatar');if(!a)return;const url=String(v||'').trim(),valid=/^(https:\/\/|\.\.?\/|\/)/i.test(url);if(valid){if(remember)localStorage.setItem('scout-photo-url-v2',url);a.innerHTML=`<img src="${esc(url)}" alt="Foto de Feliphe Pasetto" referrerpolicy="no-referrer" onerror="this.remove();this.parentNode.textContent='FP'">`}else{if(remember)localStorage.removeItem('scout-photo-url-v2');a.textContent='FP'}}
 function dl(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 function backupJson(){dl('buba-backup-'+dayKey()+'.json',JSON.stringify(D,null,2),'application/json')}
 function backupXls(){const cols=(rows,fields)=>{const ex=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');return `<Table><Row>${fields.map(f=>`<Cell><Data ss:Type="String">${ex(f[1])}</Data></Cell>`).join('')}</Row>${rows.map(r=>`<Row>${fields.map(f=>`<Cell><Data ss:Type="String">${ex(r[f[0]])}</Data></Cell>`).join('')}</Row>`).join('')}</Table>`};const xml='<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+`<Worksheet ss:Name="Jogadores">${cols(D.j,FD.j)}</Worksheet><Worksheet ss:Name="Clubes">${cols(D.c,[['clube','Clube'],['pais','País'],['div','Divisão'],['rep','Representante'],['whats','WhatsApp'],['notas','Notas']])}</Worksheet><Worksheet ss:Name="Ofertas">${cols(D.c.flatMap(c=>offers(c).map(o=>({clube:c.clube,pais:c.pais,...o}))),[['clube','Clube'],['pais','País'],...OF])}</Worksheet><Worksheet ss:Name="Negociações">${cols(D.n||[],[['data','Data'],['jn','Jogador'],['cn','Clube']])}</Worksheet>`+'</Workbook>';dl('buba-backup-'+dayKey()+'.xls',xml,'application/vnd.ms-excel;charset=utf-8')}
+const syOn=()=>!!(FBC.apiKey&&FBC.databaseURL&&FBC.email);
+const syText=()=>!syOn()?'Sincronização não configurada: os dados ficam só neste aparelho.':(SY.msg||'Aguardando conexão com o servidor.')+(SY.at?' Última sincronização às '+SY.at+'.':'');
+function syMsg(m,ok){SY.msg=m;if(ok)SY.at=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});const e=$('sy');if(e)e.textContent=syText()}
+const syUrl=p=>FBC.databaseURL.replace(/\/$/,'')+p+'.json?auth='+encodeURIComponent(SY.tok);
+const syArr=v=>Array.isArray(v)?v.filter(Boolean):v&&typeof v=='object'?Object.values(v):[];
+const syMerge=(r,l)=>{const m=new Map();syArr(r).forEach(x=>m.set(String(x.id),x));syArr(l).forEach(x=>m.set(String(x.id),x));return [...m.values()]};
+function syTok(j){SY.tok=j.idToken||j.id_token;SY.exp=Date.now()+(+(j.expiresIn||j.expires_in)||3600)*1000;const rt=j.refreshToken||j.refresh_token;if(rt)localStorage.setItem('scout-rt',rt)}
+function syApply(d){D={j:syArr(d.j),c:syArr(d.c),n:syArr(d.n)};D.c.forEach(c=>{c.ofertas=syArr(c.ofertas)});try{localStorage.setItem('scout-v2',JSON.stringify(D))}catch(e){}render()}
+async function syAuth(){if(SY.tok&&SY.exp>Date.now()+60000)return true;const rt=localStorage.getItem('scout-rt');if(!rt)return false;
+try{const r=await fetch((FBC.tokenBase||'https://securetoken.googleapis.com')+'/v1/token?key='+FBC.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:rt})});if(!r.ok)throw 0;syTok(await r.json());return true}catch(e){localStorage.removeItem('scout-rt');return false}}
+async function syLogin(pin){if(!syOn())return;try{syMsg('Conectando ao servidor...');
+const r=await fetch((FBC.authBase||'https://identitytoolkit.googleapis.com')+'/v1/accounts:signInWithPassword?key='+FBC.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:FBC.email,password:pin,returnSecureToken:true})});
+if(!r.ok)throw 0;syTok(await r.json())}catch(e){syMsg('Não foi possível entrar no servidor. Confira o usuário e a senha cadastrados no Firebase.');return}
+await syPull(true)}
+async function syPut(){if(!syOn()||!await syAuth())return;
+try{const g=await fetch(syUrl('/buba/rev')),rr=g.ok?await g.json():null;
+if(rr&&rr!==SY.rev){const r2=await(await fetch(syUrl('/buba'))).json();if(r2&&r2.data){D={j:syMerge(r2.data.j,D.j),c:syMerge(r2.data.c,D.c),n:syMerge(r2.data.n,D.n)};D.c.forEach(c=>{c.ofertas=syArr(c.ofertas)});try{localStorage.setItem('scout-v2',JSON.stringify(D))}catch(e){}render()}}
+const rev=Math.max(Date.now(),(rr||0)+1),p=await fetch(syUrl('/buba'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({rev,data:D})});
+if(!p.ok)throw 0;SY.rev=rev;localStorage.setItem('scout-rev',rev);localStorage.removeItem('scout-dirty');syMsg('Sincronizado.',1)}
+catch(e){syMsg('Sem conexão com o servidor. As alterações ficam neste aparelho e serão enviadas depois.')}}
+async function syPull(first){if(!syOn()||SY.busy)return;SY.busy=true;
+try{if(!await syAuth()){syMsg('Entre de novo com a senha para ativar a sincronização.');return}
+const r=await fetch(syUrl('/buba'));if(!r.ok)throw 0;const rem=await r.json();
+if(!rem){SY.rev=0;await syPut();return}
+if(localStorage.getItem('scout-dirty')){await syPut();return}
+if(first&&!localStorage.getItem('scout-rev')){syApply({j:syMerge(rem.data&&rem.data.j,D.j),c:syMerge(rem.data&&rem.data.c,D.c),n:syMerge(rem.data&&rem.data.n,D.n)});await syPut();return}
+if((rem.rev||0)>SY.rev){if($('dlg').open)return;syApply(rem.data||{});SY.rev=rem.rev;localStorage.setItem('scout-rev',SY.rev);syMsg('Dados atualizados do servidor.',1)}else syMsg('Sincronizado.',1)}
+catch(e){syMsg('Sem conexão com o servidor. As alterações ficam neste aparelho e serão enviadas depois.')}finally{SY.busy=false}}
+function syPush(){if(!syOn()||!SY.live)return;localStorage.setItem('scout-dirty','1');clearTimeout(SY.t);SY.t=setTimeout(async()=>{if(SY.busy)return syPush();SY.busy=true;try{await syPut()}finally{SY.busy=false}},700)}
+function syNow(){syMsg('Sincronizando...');syPull()}
+function syBoot(){SY.live=true;if(!syOn())return;if(localStorage.getItem('scout-rt'))syPull(true);else if(!$('app').hidden)syMsg('Entre de novo com a senha para ativar a sincronização.');
+setInterval(()=>{if(!document.hidden&&!$('dlg').open)syPull()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dlg').open)syPull()})}
 function avatarHtml(){const u=String(localStorage.getItem('scout-photo-url-v2')||window.SCOUTING_CONFIG?.photoUrl||'').trim();return /^(https:\/\/|\.\.?\/|\/)/i.test(u)?`<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
 function mountMe(){document.querySelectorAll('.me-btn').forEach(b=>b.remove());const h=`<button type="button" class="me-btn" onclick="profileView()" aria-label="Abrir perfil"><span>FP</span>${avatarHtml()}</button>`;
 document.querySelectorAll('.top .act').forEach(a=>a.insertAdjacentHTML('beforeend',h));document.querySelectorAll('.bar').forEach(b=>b.insertAdjacentHTML('beforeend',h))}
 function profileView(){const n=D.n||[],comp=D.j.filter(p=>D.c.some(c=>matches(p,c))).length,al=alvos().reduce((a,x)=>a+x[1].length,0),of=D.c.reduce((a,c)=>a+offers(c).length,0);
 const fd=d=>String(d||'').split('-').reverse().join('/'),cr=window.SCOUTING_CONFIG?.accountCreated||localStorage.getItem('scout-created')||dayKey();
 const st=[['Jogadores',D.j.length],['Clubes',D.c.length],['Negociações feitas',n.length],['Ofertas ativas',of],['Jogadores com clube compatível',comp],['Alvos em aberto',al]];
-$('dc').innerHTML=`<div class="me-head"><div class="me-av"><span>FP</span>${avatarHtml()}</div><div><h3>Feliphe Pasetto</h3><p class="hint">Conta criada em ${fd(cr)}</p></div></div><div class="me-stats">${st.map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div><h4>Últimas negociações</h4>${n.slice(0,5).map(x=>`<div class="neg"><span><b>${esc(x.jn)}</b> para ${esc(x.cn)}<small>${fd(x.data)}</small></span><button class="lk" onclick="negDel(this,'${x.id}')">Remover</button></div>`).join('')||'<p class="msg">Nenhuma negociação registrada. Registre pelo painel de um clube.</p>'}<div class="ba"><button class="btn g" onclick="$('dlg').close()">Fechar</button><button class="btn d" onclick="logout()">Sair</button></div>`;
+$('dc').innerHTML=`<div class="me-head"><div class="me-av"><span>FP</span>${avatarHtml()}</div><div><h3>Feliphe Pasetto</h3><p class="hint">Conta criada em ${fd(cr)}</p></div></div><div class="me-stats">${st.map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div><h4>Últimas negociações</h4>${n.slice(0,5).map(x=>`<div class="neg"><span><b>${esc(x.jn)}</b> para ${esc(x.cn)}<small>${fd(x.data)}</small></span><button class="lk" onclick="negDel(this,'${x.id}')">Remover</button></div>`).join('')||'<p class="msg">Nenhuma negociação registrada. Registre pelo painel de um clube.</p>'}<p class="msg" id="sy">${syText()}</p>${syOn()?'<button class="lk" onclick="syNow()">Sincronizar agora</button>':''}<div class="ba"><button class="btn g" onclick="$('dlg').close()">Fechar</button><button class="btn d" onclick="logout()">Sair</button></div>`;
 if(!$('dlg').open)$('dlg').showModal()}
 function negForm(){const c=D.c.find(x=>x.id==E);if(!c)return;const cm=D.j.filter(p=>matches(p,c)),ot=D.j.filter(p=>!matches(p,c)),op=a=>a.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('');
 $('dc').innerHTML=`<h3 class="hd">${flag(c.pais)}<span>Registrar negociação</span></h3><p class="hint">${esc(c.clube)}</p>${D.j.length?`<label>Jogador<select id="neg-j">${cm.length?`<optgroup label="Compatíveis">${op(cm)}</optgroup>`:''}${ot.length?`<optgroup label="Outros">${op(ot)}</optgroup>`:''}</select></label><label style="margin-top:10px">Data<input id="neg-d" type="date" value="${dayKey()}"></label>`:'<p class="msg">Cadastre um jogador antes de registrar uma negociação.</p>'}<div class="ba">${D.j.length?'<button class="btn" onclick="negSave()">Registrar</button>':''}<button class="btn g" onclick="clubView(E)">Voltar</button></div>`}
 function negSave(){const c=D.c.find(x=>x.id==E),p=D.j.find(x=>x.id==$('neg-j').value);if(!c||!p)return;(D.n=D.n||[]).unshift({id:Date.now()+Math.random(),jid:p.id,cid:c.id,jn:p.nome,cn:c.clube,data:$('neg-d').value||dayKey()});save();clubView(E)}
 function negDel(b,id){if(!b.dataset.s){b.dataset.s=1;b.textContent='Confirmar';return}D.n=(D.n||[]).filter(x=>x.id!=id);save();profileView()}
-function logout(){localStorage.removeItem('scout-auth-day');$('dlg').close();location.hash='';initGate()}
+function logout(){localStorage.removeItem('scout-auth-day');localStorage.removeItem('scout-rt');SY.tok='';$('dlg').close();location.hash='';initGate()}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
 $('pin').addEventListener('input',async()=>{const v=$('pin').value.normalize('NFKC').trim();if(v.length>=4&&await pinDigest(v)===AUTH_HASH)unlock({preventDefault(){}})});
-mountMe();initGate();addEventListener('hashchange',go);go();
+mountMe();initGate();addEventListener('hashchange',go);go();syBoot();
 
 </script>
-</body>
+<script src="./ticker.js" defer></script></body>
 </html>

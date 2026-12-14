@@ -1,0 +1,28 @@
+/* Barra de resultados do BUBA. Usa as cores e fontes do próprio site (variáveis definidas no index.html). */
+.tk{--live:#d11f1f;position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:stretch;height:46px;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:content-box;background:var(--sf);border-top:1px solid var(--ln);color:var(--tx);font:500 14px/1 Barlow,"Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .tk{--live:#ff6b6b}}
+:root[data-theme="dark"] .tk{--live:#ff6b6b}
+#app[hidden]~.tk{display:none!important}
+.tk-label{flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--h2);color:var(--h2t);font:700 15px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.03em}
+.tk-dot{width:8px;height:8px;border-radius:50%;background:var(--h2t);opacity:.45}
+.tk.has-live .tk-dot{background:var(--live);opacity:1;animation:tk-pulse 1.4s ease-out infinite}
+.tk-stamp{margin-left:2px;font:500 11px Barlow,system-ui,sans-serif;opacity:.7}
+.tk-view{position:relative;flex:1;min-width:0;overflow:hidden}
+.tk-track{display:flex;height:100%;width:max-content;will-change:transform}
+.tk-item{flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;border-right:1px solid var(--ln);white-space:nowrap}
+.tk-item.live{background:color-mix(in srgb,var(--live) 7%,transparent)}
+.tk-comp{font-size:11px;color:var(--mu)}
+.tk-team{display:flex;align-items:center;gap:6px;font-weight:600}
+.tk-team img{width:20px;height:20px;object-fit:contain}
+.tk-score{display:flex;align-items:baseline;justify-content:center;gap:5px;min-width:54px;font:700 21px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+.tk-score i{font:500 13px Barlow,system-ui,sans-serif;font-style:normal;color:var(--mu)}
+.tk-score.time{font-size:17px}
+.tk-st{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--mu)}
+.tk-st.live{color:var(--live)}
+.tk-st.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--live);animation:tk-pulse 1.4s ease-out infinite}
+.tk-st.ht{color:var(--hi)}
+.tk-note{font-size:13px;color:var(--mu)}
+@keyframes tk-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--live) 55%,transparent)}70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.has-ticker #app main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+@media(max-width:640px){.tk{height:42px}.tk-label{padding:0 10px;font-size:13px}.tk-stamp{display:none}.tk-item{gap:8px;padding:0 14px}.tk-score{min-width:46px;font-size:19px}}
+@media(prefers-reduced-motion:reduce){.tk-dot,.tk-st.live::before{animation:none}.tk-view{overflow-x:auto}}

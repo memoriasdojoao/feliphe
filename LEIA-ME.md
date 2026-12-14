@@ -22,3 +22,26 @@ No rodapé, **Backups** reúne a planilha Excel compatível com abas **Jogadores
 ## Perfil
 
 A bolinha com a foto, no topo de cada tela, abre o perfil com os totais e o botão **Sair**. As negociações são registradas pelo painel de cada clube (**Registrar negociação**) e ficam guardadas junto com os demais dados do navegador e nos backups. A data de criação da conta vem de `accountCreated` em `site-config.js`.
+
+## Servidor (dados iguais em todos os aparelhos)
+
+Sem configuração, os dados ficam só no navegador de cada aparelho. Para sincronizar, use o Firebase gratuito:
+
+1. Em console.firebase.google.com, crie um projeto (pode desativar o Google Analytics).
+2. **Build > Realtime Database > Create Database** (modo bloqueado). Na aba **Rules**, cole `{"rules":{".read":"auth != null",".write":"auth != null"}}` e publique.
+3. **Build > Authentication > Get started > Sign-in method > Email/Password**: ative.
+4. Na aba **Users**, clique em **Add user**: use um e-mail qualquer (ex.: `feliphe@buba.app`) e **a mesma senha** que você digita no site.
+5. Em **Project settings > General**, copie a **Web API Key**. Na página do Realtime Database, copie o endereço (`https://...firebaseio.com`).
+6. Preencha `apiKey`, `databaseURL` e `email` em `site-config.js` e publique o arquivo.
+
+Ao entrar com a senha, o site também entra no servidor com ela. Se você trocar a senha do site, troque a do usuário no Firebase.
+
+## Resultados de futebol (barra inferior)
+
+A barra mostra jogos da Série A, Série B, Paulista e Copa do Brasil, com atualização a cada 60 segundos. Ela usa a API-Football por meio de um Worker da Cloudflare, que guarda a chave: a chave nunca fica no site. Sem o Worker configurado, a barra fica escondida e o resto do site funciona normalmente.
+
+1. Em dash.cloudflare.com, abra **Workers & Pages > Create > Create Worker**, dê o nome `buba-resultados` e clique em **Deploy**. Depois clique em **Edit code**, apague o exemplo, cole o conteúdo de `worker/api-football-worker.js` e clique em **Deploy**.
+2. Em **Settings > Variables and Secrets**, adicione `API_FOOTBALL_KEY` (tipo **Secret**, com a chave da API-Football) e `ALLOWED_ORIGIN` (tipo texto, com o endereço do site, por exemplo `https://memoriasdojoao.github.io`).
+3. Copie o endereço do Worker (`https://buba-resultados.SEU-USUARIO.workers.dev`) e cole em `ticker.endpoint` no `site-config.js`.
+
+Para controlar o consumo de requisições, o Worker só consulta a API quando precisa: a cada 60 segundos para ligas com jogo ao vivo ou prestes a começar, e a cada 30 minutos nos demais casos (`HOT_SECONDS` e `IDLE_SECONDS`). Muitos aparelhos abertos ao mesmo tempo não aumentam o consumo, porque dividem a mesma resposta. O plano gratuito da API-Football tem 100 requisições por dia e pode não incluir a temporada atual; nesse caso a barra avisa que os dados estão indisponíveis, sem inventar resultados.
