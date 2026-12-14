@@ -60,7 +60,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .hint{margin:0 0 10px;color:var(--mu);font-size:13px}
 @media(max-width:640px){main{padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px))}.halves{grid-template-columns:1fr}.half{min-height:24vh;padding:20px}.flt{grid-template-columns:1fr}.act{width:100%;flex-wrap:wrap}.act .btn{flex:1}.row{align-items:flex-start}.st{margin-left:46px;flex-basis:100%;gap:10px}.cm{padding-left:0}.bar h1{font-size:36px}dialog{max-height:calc(100dvh - 24px);width:min(580px,96vw)}.dw{padding:16px}.chip{min-height:38px}}
 .fl{width:34px;height:23px}.flt{grid-template-columns:1fr auto}
-.fxd{margin:6px 0}.fxd summary{cursor:pointer;font-weight:600}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fxd{margin:10px 0}.fxd summary{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--ln);border-radius:6px;background:var(--sf);font-weight:600;font-size:14px;cursor:pointer;list-style:none}.fxd summary::-webkit-details-marker{display:none}.fxd summary:hover{background:var(--ac2)}.fxd summary .fxd-ic{width:16px;height:16px;flex:none}.fxd summary::after{content:"▾";color:var(--mu);font-size:12px}.fxd[open] summary::after{content:"▴"}.fxd[open] summary{border-color:var(--ac)}.fxd summary #fc:not(:empty){padding:1px 8px;border-radius:999px;background:var(--ac);color:var(--ot);font-size:12px;font-weight:700}#fx{margin-top:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .hd{display:flex;align-items:center;gap:10px}
 .ex{margin:0 0 10px;padding:8px 10px;background:var(--sf);border:1px solid var(--ln);border-radius:6px;font-size:13px;overflow:auto}
 :root{--h3:#008da8;--h3t:#fff}
@@ -181,6 +181,10 @@ main{padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-in
 .cmp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 24px;gap:6px 10px;align-items:center;margin-top:14px;font-size:14px}
 .cmp-h{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mu)}
 .cmp .ok{color:var(--ac);font-weight:700}.cmp .no{color:var(--rd);font-weight:700}
+#install-dlg{width:min(430px,94vw)}
+#install-dlg ol{margin:10px 0 0;padding-left:22px}
+#install-dlg li{margin:6px 0}
+#install-dlg .ba{margin-top:16px}
 @media(max-width:640px){.ba>.btn,.ba>a.btn,.ba>.lk{flex:1 1 100%}.me-stats.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.flt{grid-template-columns:minmax(0,1fr)}.cmp{font-size:12px;gap:4px 6px}}
 </style>
 <link rel="stylesheet" href="ticker.css"></head>
@@ -203,7 +207,7 @@ main{padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-in
 <div class="bar"><h1 id="ttl"></h1><div class="act"><button class="theme-btn" type="button" onclick="toggleTheme()" aria-label="Alternar tema"><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A8.8 8.8 0 0 1 9.8 3.2 8.9 8.9 0 1 0 20.8 14.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><span id="ms" class="msg" role="status"></span><button class="btn g" id="selbtn" onclick="selMode()">Selecionar</button><button class="btn" onclick="add()">Adicionar</button></div></div>
 <div id="selbar" class="selbar" hidden><b id="seln"></b><button class="btn g" onclick="selDel()">Excluir</button><button class="btn g" id="selpos" onclick="selPos()">Mudar posição</button><button class="btn g" onclick="selExp()">Exportar</button><button class="lk" onclick="selClear()">Limpar</button></div>
 <div class="flt"><input id="q" oninput="render()" placeholder="Pesquisar por nome, clube, posição" aria-label="Pesquisar"><select id="ord" onchange="setOrd(this.value)" aria-label="Ordenar lista"></select><button class="lk" onclick="clr()">Limpar filtros</button></div>
-<details class="fxd" open><summary>Filtros <span id="fc" class="msg"></span></summary><div id="fx" class="fg"></div></details>
+<details class="fxd"><summary><svg class="fxd-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4L3 5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Filtros <span id="fc" class="msg"></span></summary><div id="fx" class="fg"></div></details>
 <p class="msg" id="cnt"></p>
 <div id="items"></div>
 </section>
@@ -218,6 +222,7 @@ main{padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-in
 </main>
 </div>
 <dialog id="dlg"><div id="dc" class="dw"></div></dialog>
+<dialog id="install-dlg"><div id="instc" class="dw"></div></dialog>
 <datalist id="cs"></datalist>
 <div id="toast" class="toast" role="status" hidden></div>
 
@@ -493,7 +498,7 @@ function dayKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()
 function initGate(){const ok=localStorage.getItem('scout-auth-day')===dayKey();$('app').hidden=!ok;$('gate').hidden=ok;const url=localStorage.getItem('scout-photo-url-v2')||window.SCOUTING_CONFIG?.photoUrl||'';setPhoto(url)}
 function sha256Fallback(ascii){const math=Math,words=[],K=[];let prime=2;while(K.length<64){let isPrime=true;for(let i=2;i*i<=prime;i++)if(prime%i===0){isPrime=false;break}if(isPrime){if(words.length<8)words.push((math.sqrt(prime)*4294967296)|0);K.push((math.pow(prime,1/3)*4294967296)|0)}prime++}let msg=ascii+'\x80';while(msg.length%64!==56)msg+='\x00';const bitLen=ascii.length*8;msg+=String.fromCharCode(0,0,0,0,(bitLen>>>24)&255,(bitLen>>>16)&255,(bitLen>>>8)&255,bitLen&255);for(let offset=0;offset<msg.length;offset+=64){const w=[];for(let i=0;i<16;i++){const p=offset+i*4;w[i]=((msg.charCodeAt(p)&255)<<24)|((msg.charCodeAt(p+1)&255)<<16)|((msg.charCodeAt(p+2)&255)<<8)|(msg.charCodeAt(p+3)&255)}for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2],s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3),s1=((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}let[a,b,c,d,e,f,g,h]=words;for(let i=0;i<64;i++){const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)),maj=(a&b)^(a&c)^(b&c),t2=(S0+maj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}words[0]=(words[0]+a)|0;words[1]=(words[1]+b)|0;words[2]=(words[2]+c)|0;words[3]=(words[3]+d)|0;words[4]=(words[4]+e)|0;words[5]=(words[5]+f)|0;words[6]=(words[6]+g)|0;words[7]=(words[7]+h)|0}return words.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
 async function pinDigest(value){if(globalThis.crypto?.subtle&&globalThis.TextEncoder){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}return sha256Fallback(value)}
-async function unlock(e){e.preventDefault();const msg=$('login-msg');msg.textContent='';try{const got=await pinDigest($('pin').value.normalize('NFKC').trim());if(got!==AUTH_HASH){msg.textContent='Senha incorreta.';$('pin').value='';$('pin').focus();return}localStorage.setItem('scout-auth-day',dayKey());if(!localStorage.getItem('scout-created'))localStorage.setItem('scout-created',dayKey());const pv=$('pin').value.normalize('NFKC').trim();$('pin').value='';initGate();mountMe();go();syLogin(pv)}catch(err){msg.textContent='Não foi possível validar neste navegador. Abra o endereço HTTPS e tente novamente.';console.error('Falha no login:',err)}}
+async function unlock(e){e.preventDefault();const msg=$('login-msg');msg.textContent='';try{const got=await pinDigest($('pin').value.normalize('NFKC').trim());if(got!==AUTH_HASH){msg.textContent='Senha incorreta.';$('pin').value='';$('pin').focus();return}localStorage.setItem('scout-auth-day',dayKey());if(!localStorage.getItem('scout-created'))localStorage.setItem('scout-created',dayKey());const pv=$('pin').value.normalize('NFKC').trim();$('pin').value='';initGate();mountMe();go();syLogin(pv);setTimeout(installHint,1200)}catch(err){msg.textContent='Não foi possível validar neste navegador. Abra o endereço HTTPS e tente novamente.';console.error('Falha no login:',err)}}
 function setPhoto(v,remember=false){const a=$('avatar');if(!a)return;const url=String(v||'').trim(),valid=/^(https:\/\/|\.\.?\/|\/)/i.test(url);if(valid){if(remember)localStorage.setItem('scout-photo-url-v2',url);a.innerHTML=`<img src="${esc(url)}" alt="Foto de Feliphe Pasetto" referrerpolicy="no-referrer" onerror="this.remove();this.parentNode.textContent='FP'">`}else{if(remember)localStorage.removeItem('scout-photo-url-v2');a.textContent='FP'}}
 function dl(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 function backupJson(){dl('buba-backup-'+dayKey()+'.json',JSON.stringify(D,null,2),'application/json')}
@@ -547,8 +552,22 @@ function negRow(x){return `<div class="neg"><span><b>${esc(x.jn)}</b> → ${esc(
 function negDel(b,id){const i=(D.n||[]).findIndex(x=>x.id==id);if(i<0)return;const reg=D.n[i];D.n.splice(i,1);save();profileView();aviso('Negociação removida.','Desfazer',()=>{D.n.splice(i,0,reg);save();profileView()})}
 function logout(){localStorage.removeItem('scout-auth-day');localStorage.removeItem('scout-rt');SY.tok='';$('dlg').close();location.hash='';initGate()}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
+function standalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function iosDev(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)}
+function androidDev(){return /Android/i.test(navigator.userAgent)}
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+function installHint(){const d=$('install-dlg');if(!d||d.open||standalone()||($('gate')&&!$('gate').hidden))return;
+if(Date.now()-(+localStorage.getItem('buba-install-at')||0)<30*864e5)return;
+const ios=iosDev(),android=androidDev();if(!ios&&!android)return;
+const safari=ios&&/Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|Chrome|Firefox/.test(navigator.userAgent);
+$('instc').innerHTML=`<h3 class="hd"><span>Instalar o BUBA</span></h3>`+(ios?`<p class="hint">Para abrir como app na tela de início do iPhone/iPad:</p>${safari?'':'<p class="msg">Dica: abra este endereço no Safari, que é o navegador que permite adicionar à tela de início no iPhone.</p>'}<ol><li>Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>`:`<p class="hint">Para abrir como app na tela de início do Android:</p><ol><li>Toque no menu <b>⋮</b> do navegador.</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>`)+`<div class="ba">${!ios&&instEv?'<button class="btn" id="inst-go">Instalar agora</button>':''}<button class="btn g" id="inst-no">Agora não</button></div>`;
+d.showModal();
+$('inst-no').onclick=()=>{localStorage.setItem('buba-install-at',String(Date.now()));d.close()};
+if($('inst-go'))$('inst-go').onclick=async()=>{try{instEv.prompt();await instEv.userChoice}catch(e){}instEv=null;localStorage.setItem('buba-install-at',String(Date.now()));d.close()};
+}
 $('pin').addEventListener('input',async()=>{const v=$('pin').value.normalize('NFKC').trim();if(v.length>=4&&await pinDigest(v)===AUTH_HASH)unlock({preventDefault(){}})});
-mountMe();initGate();addEventListener('hashchange',go);go();syBoot();backupCheck();
+mountMe();initGate();addEventListener('hashchange',go);go();syBoot();backupCheck();setTimeout(installHint,2500);
 
 </script>
 <script src="./ticker.js" defer></script></body>
