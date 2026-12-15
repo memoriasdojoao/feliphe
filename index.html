@@ -176,6 +176,7 @@ main{padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-in
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:14px;max-width:min(92vw,520px);padding:10px 16px;border-radius:8px;background:var(--h2);color:var(--h2t);box-shadow:0 10px 30px #0003;font-size:14px}
 .toast .lk{color:var(--h2t);text-decoration:underline;min-height:0;padding:0;font-weight:700}
 .neg{gap:8px}.neg>span{flex:1 1 140px;min-width:0}.neg .neg-st{width:auto;margin:0;padding:4px 6px;font-size:12px}
+.gh{cursor:pointer;user-select:none}.gh:hover{color:var(--ac)}.gh-ar{font-style:normal;margin-left:6px}.gh.min{color:var(--mu);border-bottom-color:var(--ln)}
 .hist{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:6px 0;border-bottom:1px dashed var(--ln);font-size:13px}
 .hist small{flex-basis:100%;color:var(--mu)}
 .cmp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 24px;gap:6px 10px;align-items:center;margin-top:14px;font-size:14px}
@@ -447,7 +448,7 @@ const PN=POS.map(p=>p[0]),DIV=['1ª Divisão','2ª Divisão','3ª Divisão'];
 const NUMK={idade:1,altura:1,min:1,gols:1,assist:1,valor:1,salario:1,imax:1,amin:1,mmin:1,gmin:1,smin:1},HS=Array.from({length:9},(_,i)=>170+i*5);
 const EX={j:'Nome: Fulano de Tal\nNacionalidade: Brasil\nPosição: Atacante\nPé: Destro\nIdade: 24\nAltura: 1,85\nMinutos: 2450\nGols: 12\nAssistências: 7\nValor: 50.000\nSalário: 8.000\nLink: https://www.transfermarkt.com/fulano-de-tal/profil/spieler/000000\n\nNome: Outro Jogador\nNacionalidade: Portugal\nPosição: Zagueiro',c:'Clube: Exemplo FC\nPaís: Portugal\nDivisão: 1\nPosição: Zagueiro\nValor: 500.000\nIdade máxima: 25\nAltura mínima: 1,85\nGols mínimos: 5\nRepresentante: Nome do representante\nWhatsApp: 55 11 99999-9999\nPé preferido: Destro\nNotas: Observação do clube'};
 const FBC=window.SCOUTING_CONFIG?.firebase||{};
-let SY={tok:'',exp:0,rev:+(localStorage.getItem('scout-rev')||0),msg:'',at:'',t:null,busy:false,live:false,lastPull:0,pending:false},K='',E='',PL='',pend=null,tmr,D={j:[],c:[],n:[]},SELMODE=false,SEL=new Set(),ORD='nome',uTmr;
+let SY={tok:'',exp:0,rev:+(localStorage.getItem('scout-rev')||0),msg:'',at:'',t:null,busy:false,live:false,lastPull:0,pending:false},K='',E='',PL='',pend=null,tmr,D={j:[],c:[],n:[]},SELMODE=false,SEL=new Set(),ORD='nome',uTmr,FECHADOS=new Set();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -523,10 +524,12 @@ $('fc').textContent=act?`(${act} ativo${act>1?'s':''})`:'';
 const pass=(r,k,ty)=>ty=='s'?(!$('s_'+k).value||r[k]==$('s_'+k).value):ok(r[k],$('a_'+k).value,$('b_'+k).value);
 const offKeys=new Set(['pos','valor',...PF]), shared=FX.c.filter(([k])=>!offKeys.has(k)), ofx=FX.c.filter(([k])=>offKeys.has(k));
 const rows=all.filter(r=>{const terms=Object.values(r).join(' ')+' '+(K=='c'?offers(r).map(o=>Object.values(o).join(' ')).join(' '):'');if(q&&!norm(terms).includes(q))return false;if(K!='c')return FX[K].every(([k,ty])=>pass(r,k,ty));if(!shared.every(([k,ty])=>pass(r,k,ty)))return false;const active=ofx.some(([k,ty])=>ty=='s'?$('s_'+k).value:($('a_'+k).value||$('b_'+k).value));return !active||offers(r).some(o=>ofx.every(([k,ty])=>pass(o,k,ty))) });
-$('cnt').textContent=`${rows.length} de ${all.length} exibidos`;
-if(!rows.length){$('items').innerHTML=`<div class="empty">${all.length?'Nenhum resultado para esta combinação de filtros.':`Nenhum ${t.s} cadastrado. Use Adicionar para incluir por texto, arquivo ou campo a campo.`}</div>`;return}
+if(!rows.length){$('cnt').textContent=`${rows.length} de ${all.length} exibidos`;$('items').innerHTML=`<div class="empty">${all.length?'Nenhum resultado para esta combinação de filtros.':`Nenhum ${t.s} cadastrado. Use Adicionar para incluir por texto, arquivo ou campo a campo.`}</div>`;return}
 const g={};rows.forEach(r=>(g[r[t.geo]||t.ng]??=[]).push(r));
-$('items').innerHTML=ORD=='nome'?Object.keys(g).sort().map(p=>`<h2 class="gh">${esc(p)}<span>${g[p].length}</span></h2>`+g[p].sort(cmpReg).map(row).join('')).join(''):rows.sort(cmpReg).map(row).join('')}
+const paises=Object.keys(g).sort();
+$('cnt').innerHTML=`${rows.length} de ${all.length} exibidos`+(ORD=='nome'?` <button type="button" class="lk" id="minall">${paises.every(p=>FECHADOS.has(p))?'Expandir países':'Minimizar países'}</button>`:'');
+if($('minall'))$('minall').onclick=()=>{FECHADOS=paises.every(p=>FECHADOS.has(p))?new Set():new Set(paises);localStorage.setItem('buba-min-'+K,JSON.stringify([...FECHADOS]));render()};
+$('items').innerHTML=ORD=='nome'?paises.map(p=>{const fechado=FECHADOS.has(p);return `<h2 class="gh${fechado?' min':''}" role="button" tabindex="0" data-g="${esc(p)}" aria-expanded="${!fechado}">${esc(p)}<span>${g[p].length}<i class="gh-ar">${fechado?'▸':'▾'}</i></span></h2>`+(fechado?'':g[p].sort(cmpReg).map(row).join(''))}).join(''):rows.sort(cmpReg).map(row).join('')}
 
 function perfil(c){const a=[has(c.imax)&&'até '+c.imax+' anos',has(c.amin)&&'altura a partir de '+show('amin',c.amin),has(c.mmin)&&'mínimo de '+c.mmin+' minutos',has(c.gmin)&&'mínimo de '+c.gmin+' gols',has(c.smin)&&'mínimo de '+c.smin+' assistências',c.pe&&'pé '+c.pe.toLowerCase()].filter(Boolean);return a.length?'Perfil: '+a.join(', ')+'.':''}
 function alvos(){const m={};D.c.forEach(c=>offers(c).forEach(o=>{if(o.pos&&!D.j.some(p=>okp(p,o)))(m[o.pos]??=[]).push({club:c,offer:o})}));return PN.filter(p=>m[p]).map(p=>[p,m[p]])}
@@ -600,6 +603,7 @@ $('im').innerHTML=`${o.n} importado${o.n==1?'':'s'}. Ajustes e avisos:<br>`+o.w.
 
 function fillOrd(){const s=$('ord');if(!s||!(K=='j'||K=='c'))return;s.innerHTML=ORDS[K].map(([v,l])=>`<option value="${v}">Ordenar: ${l}</option>`).join('');s.value=ORD}
 function setOrd(v){ORD=v;localStorage.setItem('buba-ord-'+K,v);render()}
+function togglePais(p){FECHADOS.has(p)?FECHADOS.delete(p):FECHADOS.add(p);localStorage.setItem('buba-min-'+K,JSON.stringify([...FECHADOS]));render()}
 function cmpReg(a,b){if(ORD=='idade')return (+a.idade||999)-(+b.idade||999);
 if(ORD=='valor')return K=='c'?Math.max(0,...offers(b).map(o=>+o.valor||0))-Math.max(0,...offers(a).map(o=>+o.valor||0)):(+b.valor||0)-(+a.valor||0);
 if(ORD=='novo')return (parseFloat(b.id)||0)-(parseFloat(a.id)||0);
@@ -635,14 +639,14 @@ const bkDue=()=>Date.now()-(+localStorage.getItem('buba-bk-at')||0)>BK_MS;
 async function backupAuto(){if(!bkDue()||!syOn()||!await syAuth())return;try{const r=await fetch(syUrl('/buba/backups/'+dayKey()),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({at:new Date().toISOString(),data:D})});if(!r.ok)return;localStorage.setItem('buba-bk-at',String(Date.now()));syMsg('Backup semanal salvo no servidor.',1)}catch(e){}}
 function backupCheck(){if(!bkDue()||(!D.j.length&&!D.c.length))return;if(syOn()&&localStorage.getItem('scout-rt'))backupAuto();else aviso('Backup semanal pendente.','Baixar',()=>{backupJson();localStorage.setItem('buba-bk-at',String(Date.now()))},10000)}
 
-$('items').onclick=e=>{if(e.target.closest('a'))return;const r=e.target.closest('.row');if(SELMODE){if(r)selToggle(r.dataset.id);return}const h=e.target.closest('.chip');if(h){openClub(h.dataset.club);return}if(r){if(K=='j')playerView(r.dataset.id);else clubView(r.dataset.id)}};
-$('items').onkeydown=e=>{if(e.key!='Enter'||!e.target.classList.contains('row'))return;if(SELMODE)selToggle(e.target.dataset.id);else(K=='j'?playerView:clubView)(e.target.dataset.id)};
+$('items').onclick=e=>{if(e.target.closest('a'))return;const gh=e.target.closest('.gh');if(gh){togglePais(gh.dataset.g);return}const r=e.target.closest('.row');if(SELMODE){if(r)selToggle(r.dataset.id);return}const h=e.target.closest('.chip');if(h){openClub(h.dataset.club);return}if(r){if(K=='j')playerView(r.dataset.id);else clubView(r.dataset.id)}};
+$('items').onkeydown=e=>{const gh=e.target.closest('.gh');if(gh&&(e.key=='Enter'||e.key==' ')){e.preventDefault();togglePais(gh.dataset.g);return}if(e.key!='Enter'||!e.target.classList.contains('row'))return;if(SELMODE)selToggle(e.target.dataset.id);else(K=='j'?playerView:clubView)(e.target.dataset.id)};
 $('dlg').onclick=e=>{const q=e.target.closest('[data-cmp]');if(q){cmpView(E,+q.dataset.cmp);return}const p=e.target.closest('[data-player]');if(p){openPlayer(p.dataset.player);return}const c=e.target.closest('[data-club]');if(c&&e.target.closest('.chip'))openClub(c.dataset.club)};
 $('aitems').onclick=e=>{const r=e.target.closest('.row');if(r)openClub(r.dataset.club)};
 $('aitems').onkeydown=e=>{if(e.key=='Enter'&&e.target.classList.contains('row'))openClub(e.target.dataset.club)};
 $('dlg').onclose=()=>{PL='';K=R[location.hash.slice(1)]||'';if(SY.pending){SY.pending=false;SY.lastPull=0;syTick()}};
 $('cs').innerHTML=CN.map(n=>`<option value="${n}">`).join('');
-function go(){K=R[location.hash.slice(1)]||'';$('q').value='';SELMODE=false;SEL.clear();if($('selbtn'))$('selbtn').textContent='Selecionar';ORD=localStorage.getItem('buba-ord-'+K)||'nome';if(!(ORDS[K]||[]).some(x=>x[0]===ORD))ORD='nome';if(K=='j'||K=='c')build();render();scrollTo(0,0);if(pend){const f=pend;pend=null;f()}}
+function go(){K=R[location.hash.slice(1)]||'';$('q').value='';SELMODE=false;SEL.clear();if($('selbtn'))$('selbtn').textContent='Selecionar';ORD=localStorage.getItem('buba-ord-'+K)||'nome';if(!(ORDS[K]||[]).some(x=>x[0]===ORD))ORD='nome';try{FECHADOS=new Set(JSON.parse(localStorage.getItem('buba-min-'+K)||'[]'))}catch(e){FECHADOS=new Set()}if(K=='j'||K=='c')build();render();scrollTo(0,0);if(pend){const f=pend;pend=null;f()}}
 function syncThemeButtons(){const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.querySelectorAll('.theme-btn').forEach(b=>{const label=dark?'Ativar tema claro':'Ativar tema escuro';b.setAttribute('aria-label',label);b.title=label})}
 function toggleTheme(){const d=document.documentElement,cur=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),next=cur=='dark'?'light':'dark';d.dataset.theme=next;localStorage.setItem('scout-theme',next);syncThemeButtons()}
 const savedTheme=localStorage.getItem('scout-theme');if(savedTheme)document.documentElement.dataset.theme=savedTheme;syncThemeButtons();
