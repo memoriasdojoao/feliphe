@@ -188,6 +188,10 @@ main{padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-in
 #install-dlg li{margin:6px 0}
 #install-dlg .ba{margin-top:16px}
 @media(max-width:640px){.ba>.btn,.ba>a.btn,.ba>.lk{flex:1 1 100%}.me-stats.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.flt{grid-template-columns:minmax(0,1fr)}.cmp{font-size:12px;gap:4px 6px}}
+/* Rolagem estável: sem pulo de largura ao abrir painéis e sem rolar o fundo atrás do modal */
+html{scrollbar-gutter:stable}
+body:has(dialog[open]){overflow:hidden}
+dialog{overscroll-behavior:contain}
 </style>
 <link rel="stylesheet" href="ticker.css"></head>
 <body>
